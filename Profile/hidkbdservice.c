@@ -86,50 +86,207 @@ static const uint8_t hidInfo[HID_INFORMATION_LEN] = {
 
 // HID Report Map characteristic value
 static const uint8_t hidReportMap[] = {
-    0x05, 0x01, // Usage Pg (Generic Desktop)
-    0x09, 0x06, // Usage (Keyboard)
-    0xA1, 0x01, // Collection: (Application)
-                //
-    0x05, 0x07, // Usage Pg (Key Codes)
-    0x19, 0xE0, // Usage Min (224)
-    0x29, 0xE7, // Usage Max (231)
-    0x15, 0x00, // Log Min (0)
-    0x25, 0x01, // Log Max (1)
-                //
-                // Modifier byte
-    0x75, 0x01, // Report Size (1)
-    0x95, 0x08, // Report Count (8)
-    0x81, 0x02, // Input: (Data, Variable, Absolute)
-                //
-                // Reserved byte
-    0x95, 0x01, // Report Count (1)
-    0x75, 0x08, // Report Size (8)
-    0x81, 0x01, // Input: (Constant)
-                //
-                // LED report
-    0x95, 0x05, // Report Count (5)
-    0x75, 0x01, // Report Size (1)
-    0x05, 0x08, // Usage Pg (LEDs)
-    0x19, 0x01, // Usage Min (1)
-    0x29, 0x05, // Usage Max (5)
-    0x91, 0x02, // Output: (Data, Variable, Absolute)
-                //
-                // LED report padding
-    0x95, 0x01, // Report Count (1)
-    0x75, 0x03, // Report Size (3)
-    0x91, 0x01, // Output: (Constant)
-                //
-                // Key arrays (6 bytes)
-    0x95, 0x06, // Report Count (6)
-    0x75, 0x08, // Report Size (8)
-    0x15, 0x00, // Log Min (0)
-    0x25, 0x65, // Log Max (101)
-    0x05, 0x07, // Usage Pg (Key Codes)
-    0x19, 0x00, // Usage Min (0)
-    0x29, 0x65, // Usage Max (101)
-    0x81, 0x00, // Input: (Data, Array)
-                //
-    0xC0        // End Collection
+    // 0x05, 0x01, // Usage Pg (Generic Desktop)
+    // 0x09, 0x06, // Usage (Keyboard)
+    // 0xA1, 0x01, // Collection: (Application)
+    //             //
+    // 0x05, 0x07, // Usage Pg (Key Codes)
+    // 0x19, 0xE0, // Usage Min (224)
+    // 0x29, 0xE7, // Usage Max (231)
+    // 0x15, 0x00, // Log Min (0)
+    // 0x25, 0x01, // Log Max (1)
+    //             //
+    //             // Modifier byte
+    // 0x75, 0x01, // Report Size (1)
+    // 0x95, 0x08, // Report Count (8)
+    // 0x81, 0x02, // Input: (Data, Variable, Absolute)
+    //             //
+    //             // Reserved byte
+    // 0x95, 0x01, // Report Count (1)
+    // 0x75, 0x08, // Report Size (8)
+    // 0x81, 0x01, // Input: (Constant)
+    //             //
+    //             // LED report
+    // 0x95, 0x05, // Report Count (5)
+    // 0x75, 0x01, // Report Size (1)
+    // 0x05, 0x08, // Usage Pg (LEDs)
+    // 0x19, 0x01, // Usage Min (1)
+    // 0x29, 0x05, // Usage Max (5)
+    // 0x91, 0x02, // Output: (Data, Variable, Absolute)
+    //             //
+    //             // LED report padding
+    // 0x95, 0x01, // Report Count (1)
+    // 0x75, 0x03, // Report Size (3)
+    // 0x91, 0x01, // Output: (Constant)
+    //             //
+    //             // Key arrays (6 bytes)
+    // 0x95, 0x06, // Report Count (6)
+    // 0x75, 0x08, // Report Size (8)
+    // 0x15, 0x00, // Log Min (0)
+    // 0x25, 0x65, // Log Max (101)
+    // 0x05, 0x07, // Usage Pg (Key Codes)
+    // 0x19, 0x00, // Usage Min (0)
+    // 0x29, 0x65, // Usage Max (101)
+    // 0x81, 0x00, // Input: (Data, Array)
+    //             //
+    // 0xC0        // End Collection
+	//键盘
+	0x05, 0x01,					//	USAGE_PAGE (Generic Desktop)
+	0x09, 0x06,					//	USAGE (Keyboard)
+	0xa1, 0x01,					//	COLLECTION (Application)
+	0x85, 0x01,					//		REPORT_ID (1)
+	0x05, 0x07,					//		USAGE_PAGE (Keyboard)
+	0x19, 0xe0,					//		USAGE_MINIMUM (Keyboard LeftControl)
+	0x29, 0xe7,					//		USAGE_MAXIMUM (Keyboard Right GUI)
+	0x15, 0x00,					//		LOGICAL_MINIMUM (0)
+	0x25, 0x01,					//		LOGICAL_MAXIMUM (1)
+	0x75, 0x01,					//		REPORT_SIZE (1)
+	0x95, 0x08,					//		REPORT_COUNT (8)
+	0x81, 0x02,					//		INPUT (Data,Var,Abs)
+	0x95, 0x01,					//		REPORT_COUNT (1)
+	0x75, 0x08,					//		REPORT_SIZE (8)
+	0x81, 0x03,					//		INPUT (Cnst,Var,Abs)
+
+	0x95, 0x13-2,					//		REPORT_COUNT (19-2)按键数
+	0x75, 0x08,					//		REPORT_SIZE (8)
+	0x15, 0x00,					//		LOGICAL_MINIMUM (0)
+	0x25, 0x65,					//		LOGICAL_MAXIMUM (101)
+	0x05, 0x07,					//		USAGE_PAGE (Keyboard)
+	0x19, 0x00,					//		USAGE_MINIMUM (Reserved (no event indicated))
+	0x29, 0x65,					//		USAGE_MAXIMUM (Keyboard Application)
+	0x81, 0x00,					//		INPUT (Data,Ary,Abs)
+
+	0x95, 0x05,					//		REPORT_COUNT (5)
+	0x75, 0x01,					//		REPORT_SIZE (1)
+	0x05, 0x08,					//		USAGE_PAGE (LEDs)
+	0x19, 0x01,					//		USAGE_MINIMUM (Num Lock)
+	0x29, 0x05,					//		USAGE_MAXIMUM (Kana)
+	0x91, 0x02,					//		OUTPUT (Data,Var,Abs)
+	0x95, 0x01,					//		REPORT_COUNT (1)
+	0x75, 0x03,					//		REPORT_SIZE (3)
+	0x91, 0x03,					//		OUTPUT (Cnst,Var,Abs)
+	0xc0,						//	END_COLLECTION
+
+	//鼠标
+    0x05, 0x01,					//	USAGE_PAGE (Generic Desktop)
+    0x09, 0x02,					//	USAGE (Mouse)
+    0xa1, 0x01,					//	COLLECTION (Application)
+    0x85, 0x02,					//		REPORT_ID (2)
+    0x09, 0x01,					//		USAGE (Pointer)
+    0xa1, 0x00,					//		COLLECTION (Physical)
+    0x05, 0x09,					//			USAGE_PAGE (Button)
+    0x19, 0x01,					//			USAGE_MINIMUM (Button 1)
+    0x29, 0x03,					//			USAGE_MAXIMUM (Button 3)
+    0x15, 0x00,					//			LOGICAL_MINIMUM (0)
+    0x25, 0x01,					//			LOGICAL_MAXIMUM (1)
+    0x95, 0x03,					//			REPORT_COUNT (3)
+    0x75, 0x01,					//			REPORT_SIZE (1)
+    0x81, 0x02,					//			INPUT (Data,Var,Abs)
+    0x95, 0x01,					//			REPORT_COUNT (1)
+    0x75, 0x05,					//			REPORT_SIZE (5)
+    0x81, 0x03,					//			INPUT (Cnst,Var,Abs)
+    0x05, 0x01,					//			USAGE_PAGE (Generic Desktop)
+    0x09, 0x30,					//			USAGE (X)
+    0x09, 0x31,					//			USAGE (Y)
+	0x09, 0x38,					//			USAGE (Wheel)	
+    0x15, 0x81,					//			LOGICAL_MINIMUM (-127)
+    0x25, 0x7f,					//			LOGICAL_MAXIMUM (127)
+    0x75, 0x08,					//			REPORT_SIZE (8)
+    0x95, 0x03,					//			REPORT_COUNT (3)
+    0x81, 0x06,					//			INPUT (Data,Var,Rel)Rel相对值,Abs绝对值
+    0xc0,						//		END_COLLECTION
+    0xc0,						//	END_COLLECTION
+	
+	//指针位置
+	0x05, 0x0d,					// USAGE_PAGE (Digitizers)
+    //0x09, 0x02,					// USAGE (Pen)
+	0x09, 0x04,					// USAGE (Touch Screen)
+    0xa1, 0x01,					// COLLECTION (Application)
+    0x85, 0x03,					//		REPORT_ID (3)
+	0x09, 0x22,					//		USAGE (Finger)
+    //0x09, 0x20,					//		USAGE (Stylus)
+    0xa1, 0x00,					//		COLLECTION (Physical)
+    0x09, 0x42,					//			USAGE (Tip Switch)
+    0x09, 0x44,					//			USAGE (Barrel Switch)
+    0x09, 0x3c,					//			USAGE (Invert)
+    0x09, 0x45,					//			USAGE (Eraser Switch)
+	0x09, 0x32,					//			USAGE (In Range)
+    0x15, 0x00,					//			LOGICAL_MINIMUM (0)
+    0x25, 0x01,					//			LOGICAL_MAXIMUM (1)
+    0x75, 0x01,					//			REPORT_SIZE (1)
+    0x95, 0x05,					//			REPORT_COUNT (5)
+    0x81, 0x02,					//			INPUT (Data,Var,Abs)
+    0x95, 0x01,					//			REPORT_COUNT (1)
+    0x75, 0x03,					//			REPORT_SIZE (3)
+    0x81, 0x03,					//			INPUT (Cnst,Var,Abs)
+	0x75, 0x08,					//			REPORT_SIZE (8)
+    0x09, 0x51,					//			USAGE (Contact Identifier)
+    0x95, 0x01,					//			REPORT_COUNT (1)
+    0x81, 0x02,					//			INPUT (Data,Var,Abs)
+    0x05, 0x01,					//			USAGE_PAGE (Generic Desktop)
+	0x75, 0x10,					//			REPORT_SIZE (16)
+	0x26, 0xFF, 0x7F,			//			LOGICAL_MAXIMUM (32767)
+	0x46, 0xFF, 0x7F,			//			PHYSICAL_MAXIMUM (32767)
+    0x09, 0x30,					//			USAGE (X)
+    0x09, 0x31,					//			USAGE (Y)
+	0x95, 0x02,					//			REPORT_COUNT (2)
+	0x81, 0x02,					//			INPUT (Data,Var,Abs)Rel相对值,Abs绝对值
+    0xc0,						//		END_COLLECTION
+    0xc0,						//	END_COLLECTION
+	
+	//媒体控制
+	0x05,0x0C,					//	USAGE_PAGE (Consumer)
+	0x09,0x01,					//	USAGE (Consumer Control)
+	0xA1,0x01,					//	COLLECTION (Applicatior)
+	0x85,0x04,					//		REPORT_ID (4)
+	0xA1,0x00,					//		COLLECTION(Physical)
+	0x09,0xE9,					//			USAGE (Volume Increment)
+	0x09,0xEA,					//			USAGE (Volume Decrement)
+	0x09,0xE2,					//			USAGE (Mute)
+	0x09,0xCD,					//			USAGE (Play/Pause)
+	0x09,0xB5,					//			USAGE (Scan Next Track)
+	0x09,0xB6,					//			USAGE (Scan Previous Track)
+	0x35,0x00,					//			PHYSICAL_MINIMUM (0)
+	0x45,0x07,					//			PHYSICAL_MAXIMUM (7)
+	0x15,0x00,					//			LOGICAL_MINIMUM (0)
+	0x25,0x01,					//			LOCAL_MAXIMUM (1)
+	0x75,0x01,					//			REPORT_SIZE (1)
+	0x95,0x06,					//			REPORT_COUNT (6)
+	0x81,0x02,					//			INPUT (Data,Var,Abs)
+	0x75,0x01,					//			REPORT_SIZE (1)
+	0x95,0x02,					//			REPORT_COUNT (2)
+	0x81,0x01,					//			INPUT (Cnst,Ary,Abs)
+	0xC0,						//		END_COLLECTION
+	0xC0,						//	END_COLLECTION
+	
+	// Dial
+	0x05,0x01,          		//	USAGE_PAGE(Generic Desktop Controls)
+	0x09,0x0E,          		//	LOCAL_USAGE(Reserved)
+	0xA1,0x01,          		//	COLLECTION(Applicatior)
+	0x85,0x05,          		//		REPORT_ID(5)
+	0x05,0x0D,          		//		USAGE_PAGE(Digitizer)
+	0x09,0x21,          		//		LOCAL_USAGE(Puck)
+	0xA1,0x00,          		//		MAIN_COLLECTION(Physical)
+	0x05,0x09,          		//		USAGE_PAGE(Button)
+	0x09,0x01,          		//		LOCAL_USAGE(Button 1 (primary/trigger))
+	0x95,0x01,          		//		REPORT_COUNT(1)
+	0x75,0x01,          		//		REPORT_SIZE(1)
+	0x15,0x00,          		//		LOGICAL_MINIMUM(0)
+	0x25,0x01,          		//		LOCAL_MAXIMUM(1)
+	0x81,0x02,          		//		INPUT(data var absolute NoWrap linear) Input 0.1
+	0x05,0x01,          		//		USAGE_PAGE(Generic Desktop Controls)
+	0x09,0x37,          		//		LOCAL_USAGE(Dial)
+	0x95,0x01,          		//		REPORT_COUNT(1)
+	0x75,0x0F,          		//		REPORT_SIZE(15)
+	0x55,0x0F,          		//		UNIT_EXPONENT(15)
+	0x65,0x14,          		//		REPORT_UNIT(20)
+	0x36,0xF0,0xF1,     		//		PHYSICAL_MINIMUM(61936)
+	0x46,0x10,0x0E,     		//		PHYSICAL_MAXIMUM(3600)
+	0x16,0xF0,0xF1,     		//		LOGICAL_MINIMUM(-3600)
+	0x26,0x10,0x0E,     		//		LOCAL_MAXIMUM(3600)
+	0x81,0x06,          		//		INPUT(data var relative NoWrap linear) Input 2.0
+	0xC0,               		//		END_COLLECTION
+	0xC0,               		//	END_COLLECTION
 };
 
 // HID report map length

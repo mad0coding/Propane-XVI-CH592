@@ -24,7 +24,7 @@
  * MACROS
  */
 // HID keyboard input report length
-#define HID_KEYBOARD_IN_RPT_LEN              8
+#define HID_KEYBOARD_IN_RPT_LEN              22-2//8
 
 // HID LED output report length
 #define HID_LED_OUT_RPT_LEN                  1
@@ -314,10 +314,13 @@ uint16_t HidEmu_ProcessEvent(uint8_t task_id, uint16_t events)
 
 	if(events & START_REPORT_EVT)
 	{
-		hidEmuSendKbdReport(send_char);
-		send_char++;
-		if(send_char >= 29) send_char = 4;
-		hidEmuSendKbdReport(0x00);
+		if(KEY_STATE){
+			send_char = 90; // NUM2
+			hidEmuSendKbdReport(send_char);
+			send_char++;
+			if(send_char >= 29) send_char = 4;
+			hidEmuSendKbdReport(0x00);
+		}
 		tmos_start_task(hidEmuTaskId, START_REPORT_EVT, 2000);
 		return (events ^ START_REPORT_EVT);
 	}
@@ -342,6 +345,21 @@ static void hidEmu_ProcessTMOSMsg(tmos_event_hdr_t *pMsg)
     }
 }
 
+uint8_t KeyBrd_data[/*KB_LEN*/HID_KEYBOARD_IN_RPT_LEN] = {1,0,0,0};//编号1,功能键,保留0,其他按键
+//功能键:bit7-bit0分别为为右win alt shift ctrl,左win alt shift ctrl
+
+uint8_t Mouse_data[5] = {2,0,0,0,0};//编号2,功能键,x,y,滚轮
+//功能键:bit0为左键,bit1为右键,bit2为中键,bit6为x是否溢出,bit7为y是否溢出
+
+uint8_t Point_data[7] = {3,0x10,1,0,0,0,0};//编号3,功能键,id,x_L,x_H,y_L,y_H
+//功能键:bit0为Tip Switch,bit1为Barrel Switch,bit2为Invert,bit3为Eraser Switch,bit4为In Range
+
+uint8_t Vol_data[2] = {4,0};//编号4,功能键
+//功能键:bit0音量加,bit1音量减,bit2静音,bit3播放暂停
+
+uint8_t Dial_data[3] = {5,0,0};//编号5,功能键+dial_L,dial_H
+//功能键:bit0按键,bit1~7为轮盘低7bit
+
 /*********************************************************************
  * @fn      hidEmuSendKbdReport
  *
@@ -353,19 +371,29 @@ static void hidEmu_ProcessTMOSMsg(tmos_event_hdr_t *pMsg)
  */
 static void hidEmuSendKbdReport(uint8_t keycode)
 {
-    uint8_t buf[HID_KEYBOARD_IN_RPT_LEN];
+    // uint8_t buf0[HID_KEYBOARD_IN_RPT_LEN];
+	// memset(buf0, 0, sizeof(buf0));
+	// uint8_t *buf = buf0 + 1;
+	// buf0[0] = 1; // Report ID
 
-    buf[0] = 0;       // Modifier keys
-    buf[1] = 0;       // Reserved
-    buf[2] = keycode; // Keycode 1
-    buf[3] = 0;       // Keycode 2
-    buf[4] = 0;       // Keycode 3
-    buf[5] = 0;       // Keycode 4
-    buf[6] = 0;       // Keycode 5
-    buf[7] = 0;       // Keycode 6
+    // KeyBrd_data[3] = keycode; // Keycode 1
+	KeyBrd_data[sizeof(KeyBrd_data) - 1] = keycode; // Last Keycode
+	Mouse_data[1] = !!keycode; // Left Click
+	// Point_data[] = 0;
+	Vol_data[1] = (!!keycode) << 2; // Mute
+	Dial_data[1] = !!keycode; // Dial Click
 
-    HidDev_Report(HID_RPT_ID_KEY_IN, HID_REPORT_TYPE_INPUT,
-                  HID_KEYBOARD_IN_RPT_LEN, buf);
+	uint8_t ret = HidDev_Report(HID_RPT_ID_KEY_IN, HID_REPORT_TYPE_INPUT,
+								HID_KEYBOARD_IN_RPT_LEN, KeyBrd_data);
+	// uint8_t ret = HidDev_Report(HID_RPT_ID_KEY_IN, HID_REPORT_TYPE_INPUT,
+	// 							sizeof(Mouse_data), Mouse_data);
+	// uint8_t ret = HidDev_Report(HID_RPT_ID_KEY_IN, HID_REPORT_TYPE_INPUT,
+	// 							sizeof(Point_data), Point_data);
+	// uint8_t ret = HidDev_Report(HID_RPT_ID_KEY_IN, HID_REPORT_TYPE_INPUT,
+	// 							sizeof(Vol_data), Vol_data);
+	// uint8_t ret = HidDev_Report(HID_RPT_ID_KEY_IN, HID_REPORT_TYPE_INPUT,
+	// 							sizeof(Dial_data), Dial_data);
+PRINT("hidEmuSendKbdReport:0x%02X\n", ret);
 }
 
 /*********************************************************************
@@ -488,7 +516,7 @@ static uint8_t hidEmuRptCB(uint8_t id, uint8_t type, uint16_t uuid,
                            uint8_t oper, uint16_t *pLen, uint8_t *pData)
 {
     uint8_t status = SUCCESS;
-// PRINT("hidEmuRptCB:%d\n", oper);
+PRINT("hidEmuRptCB:%d,%04X,%d\n", type, uuid, oper);
     // write
     if(oper == HID_DEV_OPER_WRITE)
     {
@@ -498,6 +526,7 @@ static uint8_t hidEmuRptCB(uint8_t id, uint8_t type, uint16_t uuid,
             if(type == HID_REPORT_TYPE_OUTPUT)
             {
                 status = hidEmuRcvReport(*pLen, pData);
+				if(*pLen > 1) PRINT("pLen:%d,pData:%02X%02X\n", *pLen, *pData, *(pData + 1)); // LED Byte
             }
         }
 
@@ -514,7 +543,7 @@ static uint8_t hidEmuRptCB(uint8_t id, uint8_t type, uint16_t uuid,
     // notifications enabled
     else if(oper == HID_DEV_OPER_ENABLE)
     {
-        // tmos_start_task(hidEmuTaskId, START_REPORT_EVT, 500);
+        tmos_start_task(hidEmuTaskId, START_REPORT_EVT, 500);
     }
     return status;
 }
