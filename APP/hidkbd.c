@@ -3,7 +3,7 @@
  * Author             : WCH
  * Version            : V1.0
  * Date               : 2018/12/10
- * Description        : À¶ÑÀ¼üÅÌÓ¦ÓÃ³ÌÐò£¬³õÊ¼»¯¹ã²¥Á¬½Ó²ÎÊý£¬È»ºó¹ã²¥£¬Ö±ÖÁÁ¬½ÓÖ÷»úºó£¬¶¨Ê±ÉÏ´«¼üÖµ
+ * Description        : è“ç‰™é”®ç›˜åº”ç”¨ç¨‹åºï¼Œåˆå§‹åŒ–å¹¿æ’­è¿žæŽ¥å‚æ•°ï¼Œç„¶åŽå¹¿æ’­ï¼Œç›´è‡³è¿žæŽ¥ä¸»æœºåŽï¼Œå®šæ—¶ä¸Šä¼ é”®å€¼
  *********************************************************************************
  * Copyright (c) 2021 Nanjing Qinheng Microelectronics Co., Ltd.
  * Attention: This software (modified or not) and binary are used for 
@@ -98,7 +98,7 @@ static uint8_t hidEmuTaskId = INVALID_TASK_ID;
 static uint8_t scanRspData[] = {
     0x0D,                           // length of this data
     GAP_ADTYPE_LOCAL_NAME_COMPLETE, // AD Type = Complete local name
-    'H',
+    'H', // å¹¿æ’­çš„è®¾å¤‡åç§°
     'I',
     'D',
     'K',
@@ -142,10 +142,11 @@ static uint8_t advertData[] = {
     0x03, // length of this data
     GAP_ADTYPE_APPEARANCE,
     LO_UINT16(GAP_APPEARE_HID_KEYBOARD),
-    HI_UINT16(GAP_APPEARE_HID_KEYBOARD)};
+    HI_UINT16(GAP_APPEARE_HID_KEYBOARD)
+};
 
 // Device name attribute value
-static CONST uint8_t attDeviceName[GAP_DEVICE_NAME_LEN] = "HID Keyboard";
+static CONST uint8_t attDeviceName[GAP_DEVICE_NAME_LEN] = "HID-KeyBoard"; // è¿žæŽ¥åŽçš„åç§°
 
 // HID Dev configuration
 static hidDevCfg_t hidEmuCfg = {
@@ -175,7 +176,8 @@ static hidDevCB_t hidEmuHidCBs = {
     hidEmuRptCB,
     hidEmuEvtCB,
     NULL,
-    hidEmuStateCB};
+    hidEmuStateCB
+};
 
 /*********************************************************************
  * PUBLIC FUNCTIONS
@@ -310,17 +312,16 @@ uint16_t HidEmu_ProcessEvent(uint8_t task_id, uint16_t events)
         return (events ^ START_PHY_UPDATE_EVT);
     }
 
-    if(events & START_REPORT_EVT)
-    {
-        hidEmuSendKbdReport(send_char);
-        send_char++;
-        if(send_char >= 29)
-            send_char = 4;
-        hidEmuSendKbdReport(0x00);
-        tmos_start_task(hidEmuTaskId, START_REPORT_EVT, 2000);
-        return (events ^ START_REPORT_EVT);
-    }
-    return 0;
+	if(events & START_REPORT_EVT)
+	{
+		hidEmuSendKbdReport(send_char);
+		send_char++;
+		if(send_char >= 29) send_char = 4;
+		hidEmuSendKbdReport(0x00);
+		tmos_start_task(hidEmuTaskId, START_REPORT_EVT, 2000);
+		return (events ^ START_REPORT_EVT);
+	}
+	return 0;
 }
 
 /*********************************************************************
@@ -487,7 +488,7 @@ static uint8_t hidEmuRptCB(uint8_t id, uint8_t type, uint16_t uuid,
                            uint8_t oper, uint16_t *pLen, uint8_t *pData)
 {
     uint8_t status = SUCCESS;
-
+// PRINT("hidEmuRptCB:%d\n", oper);
     // write
     if(oper == HID_DEV_OPER_WRITE)
     {
@@ -513,7 +514,7 @@ static uint8_t hidEmuRptCB(uint8_t id, uint8_t type, uint16_t uuid,
     // notifications enabled
     else if(oper == HID_DEV_OPER_ENABLE)
     {
-        tmos_start_task(hidEmuTaskId, START_REPORT_EVT, 500);
+        // tmos_start_task(hidEmuTaskId, START_REPORT_EVT, 500);
     }
     return status;
 }

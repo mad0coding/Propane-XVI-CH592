@@ -3,7 +3,7 @@
  * Author             : WCH
  * Version            : V1.0
  * Date               : 2020/08/06
- * Description        : À¶ÑÀ¼üÅÌÓ¦ÓÃÖ÷º¯Êı¼°ÈÎÎñÏµÍ³³õÊ¼»¯
+ * Description        : è“ç‰™é”®ç›˜åº”ç”¨ä¸»å‡½æ•°åŠä»»åŠ¡ç³»ç»Ÿåˆå§‹åŒ–
  *********************************************************************************
  * Copyright (c) 2021 Nanjing Qinheng Microelectronics Co., Ltd.
  * Attention: This software (modified or not) and binary are used for 
@@ -11,7 +11,7 @@
  *******************************************************************************/
 
 /******************************************************************************/
-/* Í·ÎÄ¼ş°üº¬ */
+/* å¤´æ–‡ä»¶åŒ…å« */
 #include "CONFIG.h"
 #include "HAL.h"
 #include "hiddev.h"
@@ -29,7 +29,7 @@ const uint8_t MacAddr[6] = {0x84, 0xC2, 0xE4, 0x03, 0x02, 0x02};
 /*********************************************************************
  * @fn      Main_Circulation
  *
- * @brief   Ö÷Ñ­»·
+ * @brief   ä¸»å¾ªç¯
  *
  * @return  none
  */
@@ -47,7 +47,7 @@ void Main_Circulation()
 /*********************************************************************
  * @fn      main
  *
- * @brief   Ö÷º¯Êı
+ * @brief   ä¸»å‡½æ•°
  *
  * @return  none
  */
@@ -73,12 +73,12 @@ int main(void)
 	GPIOB_ModeCfg(bRXD1_, GPIO_ModeIN_PU);
 	//UART1_DefInit();
 	UART1_BaudRateCfg(115200);
-	R8_UART1_FCR = (2 << 6) | RB_FCR_TX_FIFO_CLR | RB_FCR_RX_FIFO_CLR | RB_FCR_FIFO_EN; // FIFO´ò¿ª
-	R8_UART1_LCR = RB_LCR_WORD_SZ; // 8bitÊı¾İ
-	R8_UART1_IER = RB_IER_TXD_EN | RB_IER_RECV_RDY | RB_IER_THR_EMPTY; // Ê¹ÄÜÊä³ö Ê¹ÄÜ½ÓÊÕÖĞ¶Ï ·¢ËÍÍê³ÉÖĞ¶Ï
+	R8_UART1_FCR = (2 << 6) | RB_FCR_TX_FIFO_CLR | RB_FCR_RX_FIFO_CLR | RB_FCR_FIFO_EN; // FIFOæ‰“å¼€
+	R8_UART1_LCR = RB_LCR_WORD_SZ; // 8bitæ•°æ®
+	R8_UART1_IER = RB_IER_TXD_EN | RB_IER_RECV_RDY | RB_IER_THR_EMPTY; // ä½¿èƒ½è¾“å‡º ä½¿èƒ½æ¥æ”¶ä¸­æ–­ å‘é€å®Œæˆä¸­æ–­
 	R8_UART1_DIV = 1;
-	R16_PIN_ALTERNATE |= RB_PIN_UART1; // Òı½ÅÖØÓ³Éä
-	UART1_ByteTrigCfg(UART_4BYTE_TRIG); // FIFO´¥·¢µã4×Ö½Ú
+	R16_PIN_ALTERNATE |= RB_PIN_UART1; // å¼•è„šé‡æ˜ å°„
+	UART1_ByteTrigCfg(UART_4BYTE_TRIG); // FIFOè§¦å‘ç‚¹4å­—èŠ‚
 	//trigB = 7;
 	// UART1_INTCfg(ENABLE, RB_IER_RECV_RDY | RB_IER_LINE_STAT);
 	// PFIC_EnableIRQ(UART1_IRQn);
