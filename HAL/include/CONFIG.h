@@ -14,6 +14,9 @@
 #ifndef __CONFIG_H
 #define __CONFIG_H
 
+#define VenderID        0x07D7
+#define ProductID       0x0001
+
 #define	ID_CH592							0x92
 
 #define CHIP_ID								ID_CH592

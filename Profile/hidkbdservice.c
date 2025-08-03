@@ -287,6 +287,19 @@ static const uint8_t hidReportMap[] = {
 	0x81,0x06,          		//		INPUT(data var relative NoWrap linear) Input 2.0
 	0xC0,               		//		END_COLLECTION
 	0xC0,               		//	END_COLLECTION
+
+	// Feature
+	0x06, 0x00, 0xff,			//	Usage Page (Vendor Defined)
+	0x09, 0x01,					//	Usage (Vendor Usage 1)
+	0xa1, 0x01,					//	Collection (Application)
+	0x85, 0x09,					//		Report ID (9)
+	0x09, 0x01,					//		Usage (Vendor Usage 1)
+	0x15, 0x00,					//		Logical Minimum (0)
+	0x26, 0xff, 0x00,			//		Logical Maximum (255)
+	0x75, 0x08,					//		Report Size (8)
+	0x95, 0x10,					//		Report Count (16)
+	0xb1, 0x02,					//		Feature (Data,Var,Abs)
+	0xc0						//	End Collection
 };
 
 // HID report map length

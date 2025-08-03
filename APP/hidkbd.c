@@ -516,7 +516,7 @@ static uint8_t hidEmuRptCB(uint8_t id, uint8_t type, uint16_t uuid,
                            uint8_t oper, uint16_t *pLen, uint8_t *pData)
 {
     uint8_t status = SUCCESS;
-PRINT("hidEmuRptCB:%d,%04X,%d\n", type, uuid, oper);
+PRINT("hidEmuRptCB:%d,0x%04X,%d,%d\n", type, uuid, oper, *pLen);
     // write
     if(oper == HID_DEV_OPER_WRITE)
     {
@@ -528,6 +528,15 @@ PRINT("hidEmuRptCB:%d,%04X,%d\n", type, uuid, oper);
                 status = hidEmuRcvReport(*pLen, pData);
 				if(*pLen > 1) PRINT("pLen:%d,pData:%02X%02X\n", *pLen, *pData, *(pData + 1)); // LED Byte
             }
+			else if(type == HID_REPORT_TYPE_FEATURE){
+				PRINT("Data:");
+				for(uint16_t i = 0; i < *pLen; i++) PRINT(" %02X", pData[i]);
+				PRINT(".\n");
+				// uint8_t tmpBuf[17] = {9,3,2,1};
+				// uint8_t ret = HidDev_Report(HID_RPT_ID_FEATURE, HID_REPORT_TYPE_FEATURE,
+				// 							sizeof(tmpBuf), tmpBuf);
+				// PRINT("BackFeature:0x%02X\n", ret);
+			}
         }
 
         if(status == SUCCESS)
@@ -538,6 +547,13 @@ PRINT("hidEmuRptCB:%d,%04X,%d\n", type, uuid, oper);
     // read
     else if(oper == HID_DEV_OPER_READ)
     {
+		uint8_t tmpBuf[17] = {9,3,2,1};
+		// uint8_t ret = HidDev_Report(HID_RPT_ID_FEATURE, HID_REPORT_TYPE_FEATURE,
+		// 							sizeof(tmpBuf), tmpBuf);
+		// PRINT("BackFeature:0x%02X\n", ret);
+		// memcpy(pData, tmpBuf, sizeof(tmpBuf));
+		// *pLen = sizeof(tmpBuf);
+
         status = Hid_GetParameter(id, type, uuid, pLen, pData);
     }
     // notifications enabled
