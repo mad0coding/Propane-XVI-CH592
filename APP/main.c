@@ -1,13 +1,9 @@
 /********************************** (C) COPYRIGHT *******************************
  * File Name          : main.c
- * Author             : WCH
+ * Author             : L&E
  * Version            : V1.0
- * Date               : 2020/08/06
+ * Date               : 2025/08/04
  * Description        : 蓝牙键盘应用主函数及任务系统初始化
- *********************************************************************************
- * Copyright (c) 2021 Nanjing Qinheng Microelectronics Co., Ltd.
- * Attention: This software (modified or not) and binary are used for 
- * microcontroller manufactured by Nanjing Qinheng Microelectronics.
  *******************************************************************************/
 
 /******************************************************************************/
@@ -15,7 +11,7 @@
 #include "CONFIG.h"
 #include "HAL.h"
 #include "hiddev.h"
-#include "hidkbd.h"
+#include "HidBLE.h"
 
 /*********************************************************************
  * GLOBAL TYPEDEFS

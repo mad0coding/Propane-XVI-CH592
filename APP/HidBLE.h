@@ -1,13 +1,9 @@
 /********************************** (C) COPYRIGHT *******************************
- * File Name          : hidkbd.h
- * Author             : WCH
+ * File Name          : HidBLE.h
+ * Author             : L&E
  * Version            : V1.0
- * Date               : 2018/12/10
+ * Date               : 2025/08/04
  * Description        :
- *********************************************************************************
- * Copyright (c) 2021 Nanjing Qinheng Microelectronics Co., Ltd.
- * Attention: This software (modified or not) and binary are used for 
- * microcontroller manufactured by Nanjing Qinheng Microelectronics.
  *******************************************************************************/
 
 #ifndef HIDKBD_H

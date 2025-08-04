@@ -18,7 +18,7 @@
 #include "battservice.h"
 #include "scanparamservice.h"
 #include "devinfoservice.h"
-#include "hidkbd.h"
+#include "HidBLE.h"
 #include "hiddev.h"
 
 /*********************************************************************
