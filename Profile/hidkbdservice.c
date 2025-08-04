@@ -260,46 +260,65 @@ static const uint8_t hidReportMap[] = {
 	0xC0,						//	END_COLLECTION
 	
 	// Dial
-	0x05,0x01,          		//	USAGE_PAGE(Generic Desktop Controls)
-	0x09,0x0E,          		//	LOCAL_USAGE(Reserved)
-	0xA1,0x01,          		//	COLLECTION(Applicatior)
-	0x85,0x05,          		//		REPORT_ID(5)
-	0x05,0x0D,          		//		USAGE_PAGE(Digitizer)
-	0x09,0x21,          		//		LOCAL_USAGE(Puck)
-	0xA1,0x00,          		//		MAIN_COLLECTION(Physical)
-	0x05,0x09,          		//		USAGE_PAGE(Button)
-	0x09,0x01,          		//		LOCAL_USAGE(Button 1 (primary/trigger))
-	0x95,0x01,          		//		REPORT_COUNT(1)
-	0x75,0x01,          		//		REPORT_SIZE(1)
-	0x15,0x00,          		//		LOGICAL_MINIMUM(0)
-	0x25,0x01,          		//		LOCAL_MAXIMUM(1)
-	0x81,0x02,          		//		INPUT(data var absolute NoWrap linear) Input 0.1
-	0x05,0x01,          		//		USAGE_PAGE(Generic Desktop Controls)
-	0x09,0x37,          		//		LOCAL_USAGE(Dial)
-	0x95,0x01,          		//		REPORT_COUNT(1)
-	0x75,0x0F,          		//		REPORT_SIZE(15)
-	0x55,0x0F,          		//		UNIT_EXPONENT(15)
-	0x65,0x14,          		//		REPORT_UNIT(20)
-	0x36,0xF0,0xF1,     		//		PHYSICAL_MINIMUM(61936)
-	0x46,0x10,0x0E,     		//		PHYSICAL_MAXIMUM(3600)
-	0x16,0xF0,0xF1,     		//		LOGICAL_MINIMUM(-3600)
-	0x26,0x10,0x0E,     		//		LOCAL_MAXIMUM(3600)
-	0x81,0x06,          		//		INPUT(data var relative NoWrap linear) Input 2.0
-	0xC0,               		//		END_COLLECTION
-	0xC0,               		//	END_COLLECTION
+	0x05,0x01,					//	USAGE_PAGE(Generic Desktop Controls)
+	0x09,0x0E,					//	LOCAL_USAGE(Reserved)
+	0xA1,0x01,					//	COLLECTION(Applicatior)
+	0x85,0x05,					//		REPORT_ID(5)
+	0x05,0x0D,					//		USAGE_PAGE(Digitizer)
+	0x09,0x21,					//		LOCAL_USAGE(Puck)
+	0xA1,0x00,					//		MAIN_COLLECTION(Physical)
+	0x05,0x09,					//		USAGE_PAGE(Button)
+	0x09,0x01,					//		LOCAL_USAGE(Button 1 (primary/trigger))
+	0x95,0x01,					//		REPORT_COUNT(1)
+	0x75,0x01,					//		REPORT_SIZE(1)
+	0x15,0x00,					//		LOGICAL_MINIMUM(0)
+	0x25,0x01,					//		LOCAL_MAXIMUM(1)
+	0x81,0x02,					//		INPUT(data var absolute NoWrap linear) Input 0.1
+	0x05,0x01,					//		USAGE_PAGE(Generic Desktop Controls)
+	0x09,0x37,					//		LOCAL_USAGE(Dial)
+	0x95,0x01,					//		REPORT_COUNT(1)
+	0x75,0x0F,					//		REPORT_SIZE(15)
+	0x55,0x0F,					//		UNIT_EXPONENT(15)
+	0x65,0x14,					//		REPORT_UNIT(20)
+	0x36,0xF0,0xF1,				//		PHYSICAL_MINIMUM(61936)
+	0x46,0x10,0x0E,				//		PHYSICAL_MAXIMUM(3600)
+	0x16,0xF0,0xF1,				//		LOGICAL_MINIMUM(-3600)
+	0x26,0x10,0x0E,				//		LOCAL_MAXIMUM(3600)
+	0x81,0x06,					//		INPUT(data var relative NoWrap linear) Input 2.0
+	0xC0,						//		END_COLLECTION
+	0xC0,						//	END_COLLECTION
 
 	// Feature
-	0x06, 0x00, 0xff,			//	Usage Page (Vendor Defined)
-	0x09, 0x01,					//	Usage (Vendor Usage 1)
-	0xa1, 0x01,					//	Collection (Application)
+	// 0x06, 0x00, 0xff,			//	Usage Page (Vendor Defined)
+	// 0x09, 0x01,					//	Usage (Vendor Usage 1)
+	// 0xa1, 0x01,					//	Collection (Application)
+	// 0x85, 0x09,					//		Report ID (9)
+	// 0x09, 0x01,					//		Usage (Vendor Usage 1)
+	// 0x15, 0x00,					//		Logical Minimum (0)
+	// 0x26, 0xff, 0x00,			//		Logical Maximum (255)
+	// 0x75, 0x08,					//		Report Size (8)
+	// 0x95, 0x10,					//		Report Count (16)
+	// 0xb1, 0x02,					//		Feature (Data,Var,Abs)
+	// 0xc0						//	End Collection
+
+	// Custom HID
+	0x06, 0x00, 0xff,			//	Usage page Vendor defined ( FF00H )
+	0x09, 0x01,					//	Local usage 1
+	0xa1, 0x01,					//	Collation Application
 	0x85, 0x09,					//		Report ID (9)
-	0x09, 0x01,					//		Usage (Vendor Usage 1)
-	0x15, 0x00,					//		Logical Minimum (0)
-	0x26, 0xff, 0x00,			//		Logical Maximum (255)
-	0x75, 0x08,					//		Report Size (8)
-	0x95, 0x10,					//		Report Count (16)
-	0xb1, 0x02,					//		Feature (Data,Var,Abs)
-	0xc0						//	End Collection
+	0x09, 0x02,					//		Local usage 2
+	0x15, 0x00,					//		Logical min ( 0H )
+	0x26, 0xff, 0x00,			//		Logical max ( FFH )
+	0x75, 0x08,					//		Report size ( 08H )
+	0x95, 0x10,					//		Report count ( 16 )
+	0x81, 0x06,					//		Input ( Data, Relative, Wrap )
+	0x09, 0x02,					//		Local usage 2
+	0x15, 0x00,					//		Logical min ( 0H )
+	0x26, 0xff, 0x00,			//		Logical max ( FFH )
+	0x75, 0x08,					//		Report size ( 08H )
+	0x95, 0x10,					//		Report count ( 16 )
+	0x91, 0x06,					//		Output ( Data, Relative, Wrap )
+	0xc0,						//	END_COLLECTION
 };
 
 // HID report map length

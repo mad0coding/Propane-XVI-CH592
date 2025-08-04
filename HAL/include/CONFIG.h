@@ -14,8 +14,8 @@
 #ifndef __CONFIG_H
 #define __CONFIG_H
 
-#define VenderID        0x07D7
-#define ProductID       0x0001
+#define VenderID            0x1A86
+#define ProductID           0x5888
 
 #define	ID_CH592							0x92
 
@@ -41,8 +41,8 @@
  SLEEP_RTC_MIN_TIME                         - 非空闲模式下睡眠的最小时间（单位：一个RTC周期）
  SLEEP_RTC_MAX_TIME                         - 非空闲模式下睡眠的最大时间（单位：一个RTC周期）
  WAKE_UP_RTC_MAX_TIME                       - 等待32M晶振稳定时间（单位：一个RTC周期）
-                                                                                                                            根据不同睡眠类型取值可分为： 睡眠模式/下电模式  - 45 (默认)
-                                                                                                                                                                                                  暂停模式    - 45
+                                              根据不同睡眠类型取值可分为: 睡眠模式/下电模式  - 45 (默认)
+                                                                                暂停模式   - 45
                                                                                                                                                                                                   空闲模式    - 5
  【TEMPERATION】
  TEM_SAMPLE                                 - 是否打开根据温度变化校准的功能，单次校准耗时小于10ms( 默认:TRUE )

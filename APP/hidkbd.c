@@ -5,10 +5,10 @@
  * Date               : 2018/12/10
  * Description        : 蓝牙键盘应用程序，初始化广播连接参数，然后广播，直至连接主机后，定时上传键值
  *********************************************************************************
- * Copyright (c) 2021 Nanjing Qinheng Microelectronics Co., Ltd.
- * Attention: This software (modified or not) and binary are used for 
- * microcontroller manufactured by Nanjing Qinheng Microelectronics.
- *******************************************************************************/
+* Copyright (c) 2021 Nanjing Qinheng Microelectronics Co., Ltd.
+* Attention: This software (modified or not) and binary are used for 
+* microcontroller manufactured by Nanjing Qinheng Microelectronics.
+*******************************************************************************/
 
 /*********************************************************************
  * INCLUDES
@@ -27,7 +27,7 @@
 #define HID_KEYBOARD_IN_RPT_LEN              22-2//8
 
 // HID LED output report length
-#define HID_LED_OUT_RPT_LEN                  1
+// #define HID_LED_OUT_RPT_LEN                  1
 
 /*********************************************************************
  * CONSTANTS
@@ -96,53 +96,53 @@ static uint8_t hidEmuTaskId = INVALID_TASK_ID;
 
 // GAP Profile - Name attribute for SCAN RSP data
 static uint8_t scanRspData[] = {
-    0x0D,                           // length of this data
-    GAP_ADTYPE_LOCAL_NAME_COMPLETE, // AD Type = Complete local name
-    'H', // 广播的设备名称
-    'I',
-    'D',
-    'K',
-    'e',
-    'y',
-    'B',
-    'r',
-    'd',
-    '5',
-    '9',
-    '2',  // connection interval range
-    0x05, // length of this data
-    GAP_ADTYPE_SLAVE_CONN_INTERVAL_RANGE,
-    LO_UINT16(DEFAULT_DESIRED_MIN_CONN_INTERVAL), // 100ms
-    HI_UINT16(DEFAULT_DESIRED_MIN_CONN_INTERVAL),
-    LO_UINT16(DEFAULT_DESIRED_MAX_CONN_INTERVAL), // 1s
-    HI_UINT16(DEFAULT_DESIRED_MAX_CONN_INTERVAL),
+	0x0D,                           // length of this data
+	GAP_ADTYPE_LOCAL_NAME_COMPLETE, // AD Type = Complete local name
+	'H', // 广播的设备名称
+	'I',
+	'D',
+	'K',
+	'e',
+	'y',
+	'B',
+	'r',
+	'd',
+	'5',
+	'9',
+	'2',  // connection interval range
+	0x05, // length of this data
+	GAP_ADTYPE_SLAVE_CONN_INTERVAL_RANGE,
+	LO_UINT16(DEFAULT_DESIRED_MIN_CONN_INTERVAL), // 100ms
+	HI_UINT16(DEFAULT_DESIRED_MIN_CONN_INTERVAL),
+	LO_UINT16(DEFAULT_DESIRED_MAX_CONN_INTERVAL), // 1s
+	HI_UINT16(DEFAULT_DESIRED_MAX_CONN_INTERVAL),
 
-    // service UUIDs
-    0x05, // length of this data
-    GAP_ADTYPE_16BIT_MORE,
-    LO_UINT16(HID_SERV_UUID),
-    HI_UINT16(HID_SERV_UUID),
-    LO_UINT16(BATT_SERV_UUID),
-    HI_UINT16(BATT_SERV_UUID),
+	// service UUIDs
+	0x05, // length of this data
+	GAP_ADTYPE_16BIT_MORE,
+	LO_UINT16(HID_SERV_UUID),
+	HI_UINT16(HID_SERV_UUID),
+	LO_UINT16(BATT_SERV_UUID),
+	HI_UINT16(BATT_SERV_UUID),
 
-    // Tx power level
-    0x02, // length of this data
-    GAP_ADTYPE_POWER_LEVEL,
-    0 // 0dBm
+	// Tx power level
+	0x02, // length of this data
+	GAP_ADTYPE_POWER_LEVEL,
+	0 // 0dBm
 };
 
 // Advertising data
 static uint8_t advertData[] = {
-    // flags
-    0x02, // length of this data
-    GAP_ADTYPE_FLAGS,
-    GAP_ADTYPE_FLAGS_LIMITED | GAP_ADTYPE_FLAGS_BREDR_NOT_SUPPORTED,
+	// flags
+	0x02, // length of this data
+	GAP_ADTYPE_FLAGS,
+	GAP_ADTYPE_FLAGS_LIMITED | GAP_ADTYPE_FLAGS_BREDR_NOT_SUPPORTED,
 
-    // appearance
-    0x03, // length of this data
-    GAP_ADTYPE_APPEARANCE,
-    LO_UINT16(GAP_APPEARE_HID_KEYBOARD),
-    HI_UINT16(GAP_APPEARE_HID_KEYBOARD)
+	// appearance
+	0x03, // length of this data
+	GAP_ADTYPE_APPEARANCE,
+	LO_UINT16(GAP_APPEARE_HID_KEYBOARD),
+	HI_UINT16(GAP_APPEARE_HID_KEYBOARD)
 };
 
 // Device name attribute value
@@ -150,8 +150,8 @@ static CONST uint8_t attDeviceName[GAP_DEVICE_NAME_LEN] = "HID-KeyBoard"; // 连
 
 // HID Dev configuration
 static hidDevCfg_t hidEmuCfg = {
-    DEFAULT_HID_IDLE_TIMEOUT, // Idle timeout
-    HID_FEATURE_FLAGS         // HID feature flags
+	DEFAULT_HID_IDLE_TIMEOUT, // Idle timeout
+	HID_FEATURE_FLAGS         // HID feature flags
 };
 
 static uint16_t hidEmuConnHandle = GAP_CONNHANDLE_INIT;
@@ -164,7 +164,7 @@ static void    hidEmu_ProcessTMOSMsg(tmos_event_hdr_t *pMsg);
 static void    hidEmuSendKbdReport(uint8_t keycode);
 static uint8_t hidEmuRcvReport(uint8_t len, uint8_t *pData);
 static uint8_t hidEmuRptCB(uint8_t id, uint8_t type, uint16_t uuid,
-                           uint8_t oper, uint16_t *pLen, uint8_t *pData);
+						uint8_t oper, uint16_t *pLen, uint8_t *pData);
 static void    hidEmuEvtCB(uint8_t evt);
 static void    hidEmuStateCB(gapRole_States_t newState, gapRoleEvent_t *pEvent);
 
@@ -173,10 +173,10 @@ static void    hidEmuStateCB(gapRole_States_t newState, gapRoleEvent_t *pEvent);
  */
 
 static hidDevCB_t hidEmuHidCBs = {
-    hidEmuRptCB,
-    hidEmuEvtCB,
-    NULL,
-    hidEmuStateCB
+	hidEmuRptCB,
+	hidEmuEvtCB,
+	NULL,
+	hidEmuStateCB
 };
 
 /*********************************************************************
@@ -199,57 +199,57 @@ static hidDevCB_t hidEmuHidCBs = {
  */
 void HidEmu_Init()
 {
-    hidEmuTaskId = TMOS_ProcessEventRegister(HidEmu_ProcessEvent);
+	hidEmuTaskId = TMOS_ProcessEventRegister(HidEmu_ProcessEvent);
 
-    // Setup the GAP Peripheral Role Profile
-    {
-        uint8_t initial_advertising_enable = TRUE;
+	// Setup the GAP Peripheral Role Profile
+	{
+		uint8_t initial_advertising_enable = TRUE;
 
-        // Set the GAP Role Parameters
-        GAPRole_SetParameter(GAPROLE_ADVERT_ENABLED, sizeof(uint8_t), &initial_advertising_enable);
+		// Set the GAP Role Parameters
+		GAPRole_SetParameter(GAPROLE_ADVERT_ENABLED, sizeof(uint8_t), &initial_advertising_enable);
 
-        GAPRole_SetParameter(GAPROLE_ADVERT_DATA, sizeof(advertData), advertData);
-        GAPRole_SetParameter(GAPROLE_SCAN_RSP_DATA, sizeof(scanRspData), scanRspData);
-    }
+		GAPRole_SetParameter(GAPROLE_ADVERT_DATA, sizeof(advertData), advertData);
+		GAPRole_SetParameter(GAPROLE_SCAN_RSP_DATA, sizeof(scanRspData), scanRspData);
+	}
 
-    // Set the GAP Characteristics
-    GGS_SetParameter(GGS_DEVICE_NAME_ATT, GAP_DEVICE_NAME_LEN, (void *)attDeviceName);
+	// Set the GAP Characteristics
+	GGS_SetParameter(GGS_DEVICE_NAME_ATT, GAP_DEVICE_NAME_LEN, (void *)attDeviceName);
 
-    // Setup the GAP Bond Manager
-    {
-        uint32_t passkey = DEFAULT_PASSCODE;
-        uint8_t  pairMode = DEFAULT_PAIRING_MODE;
-        uint8_t  mitm = DEFAULT_MITM_MODE;
-        uint8_t  ioCap = DEFAULT_IO_CAPABILITIES;
-        uint8_t  bonding = DEFAULT_BONDING_MODE;
-        GAPBondMgr_SetParameter(GAPBOND_PERI_DEFAULT_PASSCODE, sizeof(uint32_t), &passkey);
-        GAPBondMgr_SetParameter(GAPBOND_PERI_PAIRING_MODE, sizeof(uint8_t), &pairMode);
-        GAPBondMgr_SetParameter(GAPBOND_PERI_MITM_PROTECTION, sizeof(uint8_t), &mitm);
-        GAPBondMgr_SetParameter(GAPBOND_PERI_IO_CAPABILITIES, sizeof(uint8_t), &ioCap);
-        GAPBondMgr_SetParameter(GAPBOND_PERI_BONDING_ENABLED, sizeof(uint8_t), &bonding);
-    }
-    {
-        gapPeriConnectParams_t ConnectParams;
-        ConnectParams.intervalMin = 6;
-        ConnectParams.intervalMax = 9;
-        ConnectParams.latency = 20;
-        ConnectParams.timeout = 0x012C;
-        GGS_SetParameter(GGS_PERI_CONN_PARAM_ATT, sizeof(gapPeriConnectParams_t), &ConnectParams);
-    }
-    // Setup Battery Characteristic Values
-    {
-        uint8_t critical = DEFAULT_BATT_CRITICAL_LEVEL;
-        Batt_SetParameter(BATT_PARAM_CRITICAL_LEVEL, sizeof(uint8_t), &critical);
-    }
+	// Setup the GAP Bond Manager
+	{
+		uint32_t passkey = DEFAULT_PASSCODE;
+		uint8_t  pairMode = DEFAULT_PAIRING_MODE;
+		uint8_t  mitm = DEFAULT_MITM_MODE;
+		uint8_t  ioCap = DEFAULT_IO_CAPABILITIES;
+		uint8_t  bonding = DEFAULT_BONDING_MODE;
+		GAPBondMgr_SetParameter(GAPBOND_PERI_DEFAULT_PASSCODE, sizeof(uint32_t), &passkey);
+		GAPBondMgr_SetParameter(GAPBOND_PERI_PAIRING_MODE, sizeof(uint8_t), &pairMode);
+		GAPBondMgr_SetParameter(GAPBOND_PERI_MITM_PROTECTION, sizeof(uint8_t), &mitm);
+		GAPBondMgr_SetParameter(GAPBOND_PERI_IO_CAPABILITIES, sizeof(uint8_t), &ioCap);
+		GAPBondMgr_SetParameter(GAPBOND_PERI_BONDING_ENABLED, sizeof(uint8_t), &bonding);
+	}
+	{
+		gapPeriConnectParams_t ConnectParams;
+		ConnectParams.intervalMin = 6;
+		ConnectParams.intervalMax = 9;
+		ConnectParams.latency = 20;
+		ConnectParams.timeout = 0x012C;
+		GGS_SetParameter(GGS_PERI_CONN_PARAM_ATT, sizeof(gapPeriConnectParams_t), &ConnectParams);
+	}
+	// Setup Battery Characteristic Values
+	{
+		uint8_t critical = DEFAULT_BATT_CRITICAL_LEVEL;
+		Batt_SetParameter(BATT_PARAM_CRITICAL_LEVEL, sizeof(uint8_t), &critical);
+	}
 
-    // Set up HID keyboard service
-    Hid_AddService();
+	// Set up HID keyboard service
+	Hid_AddService();
 
-    // Register for HID Dev callback
-    HidDev_Register(&hidEmuCfg, &hidEmuHidCBs);
+	// Register for HID Dev callback
+	HidDev_Register(&hidEmuCfg, &hidEmuHidCBs);
 
-    // Setup a delayed profile startup
-    tmos_set_event(hidEmuTaskId, START_DEVICE_EVT);
+	// Setup a delayed profile startup
+	tmos_set_event(hidEmuTaskId, START_DEVICE_EVT);
 }
 
 /*********************************************************************
@@ -267,50 +267,50 @@ void HidEmu_Init()
  */
 uint16_t HidEmu_ProcessEvent(uint8_t task_id, uint16_t events)
 {
-    static uint8_t send_char = 4;
+	static uint8_t send_char = 4;
 
-    if(events & SYS_EVENT_MSG)
-    {
-        uint8_t *pMsg;
+	if(events & SYS_EVENT_MSG)
+	{
+		uint8_t *pMsg;
 
-        if((pMsg = tmos_msg_receive(hidEmuTaskId)) != NULL)
-        {
-            hidEmu_ProcessTMOSMsg((tmos_event_hdr_t *)pMsg);
+		if((pMsg = tmos_msg_receive(hidEmuTaskId)) != NULL)
+		{
+			hidEmu_ProcessTMOSMsg((tmos_event_hdr_t *)pMsg);
 
-            // Release the TMOS message
-            tmos_msg_deallocate(pMsg);
-        }
+			// Release the TMOS message
+			tmos_msg_deallocate(pMsg);
+		}
 
-        // return unprocessed events
-        return (events ^ SYS_EVENT_MSG);
-    }
+		// return unprocessed events
+		return (events ^ SYS_EVENT_MSG);
+	}
 
-    if(events & START_DEVICE_EVT)
-    {
-        return (events ^ START_DEVICE_EVT);
-    }
+	if(events & START_DEVICE_EVT)
+	{
+		return (events ^ START_DEVICE_EVT);
+	}
 
-    if(events & START_PARAM_UPDATE_EVT)
-    {
-        // Send connect param update request
-        GAPRole_PeripheralConnParamUpdateReq(hidEmuConnHandle,
-                                             DEFAULT_DESIRED_MIN_CONN_INTERVAL,
-                                             DEFAULT_DESIRED_MAX_CONN_INTERVAL,
-                                             DEFAULT_DESIRED_SLAVE_LATENCY,
-                                             DEFAULT_DESIRED_CONN_TIMEOUT,
-                                             hidEmuTaskId);
+	if(events & START_PARAM_UPDATE_EVT)
+	{
+		// Send connect param update request
+		GAPRole_PeripheralConnParamUpdateReq(hidEmuConnHandle,
+											DEFAULT_DESIRED_MIN_CONN_INTERVAL,
+											DEFAULT_DESIRED_MAX_CONN_INTERVAL,
+											DEFAULT_DESIRED_SLAVE_LATENCY,
+											DEFAULT_DESIRED_CONN_TIMEOUT,
+											hidEmuTaskId);
 
-        return (events ^ START_PARAM_UPDATE_EVT);
-    }
+		return (events ^ START_PARAM_UPDATE_EVT);
+	}
 
-    if(events & START_PHY_UPDATE_EVT)
-    {
-        // start phy update
-        PRINT("Send Phy Update %x...\n", GAPRole_UpdatePHY(hidEmuConnHandle, 0, 
-                    GAP_PHY_BIT_LE_2M, GAP_PHY_BIT_LE_2M, 0));
+	if(events & START_PHY_UPDATE_EVT)
+	{
+		// start phy update
+		PRINT("Send Phy Update %x...\n", GAPRole_UpdatePHY(hidEmuConnHandle, 0, 
+					GAP_PHY_BIT_LE_2M, GAP_PHY_BIT_LE_2M, 0));
 
-        return (events ^ START_PHY_UPDATE_EVT);
-    }
+		return (events ^ START_PHY_UPDATE_EVT);
+	}
 
 	if(events & START_REPORT_EVT)
 	{
@@ -338,11 +338,11 @@ uint16_t HidEmu_ProcessEvent(uint8_t task_id, uint16_t events)
  */
 static void hidEmu_ProcessTMOSMsg(tmos_event_hdr_t *pMsg)
 {
-    switch(pMsg->event)
-    {
-        default:
-            break;
-    }
+	switch(pMsg->event)
+	{
+		default:
+			break;
+	}
 }
 
 uint8_t KeyBrd_data[/*KB_LEN*/HID_KEYBOARD_IN_RPT_LEN] = {1,0,0,0};//编号1,功能键,保留0,其他按键
@@ -371,12 +371,12 @@ uint8_t Dial_data[3] = {5,0,0};//编号5,功能键+dial_L,dial_H
  */
 static void hidEmuSendKbdReport(uint8_t keycode)
 {
-    // uint8_t buf0[HID_KEYBOARD_IN_RPT_LEN];
+	// uint8_t buf0[HID_KEYBOARD_IN_RPT_LEN];
 	// memset(buf0, 0, sizeof(buf0));
 	// uint8_t *buf = buf0 + 1;
 	// buf0[0] = 1; // Report ID
 
-    // KeyBrd_data[3] = keycode; // Keycode 1
+	// KeyBrd_data[3] = keycode; // Keycode 1
 	KeyBrd_data[sizeof(KeyBrd_data) - 1] = keycode; // Last Keycode
 	Mouse_data[1] = !!keycode; // Left Click
 	// Point_data[] = 0;
@@ -407,71 +407,71 @@ PRINT("hidEmuSendKbdReport:0x%02X\n", ret);
  */
 static void hidEmuStateCB(gapRole_States_t newState, gapRoleEvent_t *pEvent)
 {
-    switch(newState & GAPROLE_STATE_ADV_MASK)
-    {
-        case GAPROLE_STARTED:
-        {
-            uint8_t ownAddr[6];
-            GAPRole_GetParameter(GAPROLE_BD_ADDR, ownAddr);
-            GAP_ConfigDeviceAddr(ADDRTYPE_STATIC, ownAddr);
-            PRINT("Initialized..\n");
-        }
-        break;
+	switch(newState & GAPROLE_STATE_ADV_MASK)
+	{
+		case GAPROLE_STARTED:
+		{
+			uint8_t ownAddr[6];
+			GAPRole_GetParameter(GAPROLE_BD_ADDR, ownAddr);
+			GAP_ConfigDeviceAddr(ADDRTYPE_STATIC, ownAddr);
+			PRINT("Initialized..\n");
+		}
+		break;
 
-        case GAPROLE_ADVERTISING:
-            if(pEvent->gap.opcode == GAP_MAKE_DISCOVERABLE_DONE_EVENT)
-            {
-                PRINT("Advertising..\n");
-            }
-            break;
+		case GAPROLE_ADVERTISING:
+			if(pEvent->gap.opcode == GAP_MAKE_DISCOVERABLE_DONE_EVENT)
+			{
+				PRINT("Advertising..\n");
+			}
+			break;
 
-        case GAPROLE_CONNECTED:
-            if(pEvent->gap.opcode == GAP_LINK_ESTABLISHED_EVENT)
-            {
-                gapEstLinkReqEvent_t *event = (gapEstLinkReqEvent_t *)pEvent;
+		case GAPROLE_CONNECTED:
+			if(pEvent->gap.opcode == GAP_LINK_ESTABLISHED_EVENT)
+			{
+				gapEstLinkReqEvent_t *event = (gapEstLinkReqEvent_t *)pEvent;
 
-                // get connection handle
-                hidEmuConnHandle = event->connectionHandle;
-                tmos_start_task(hidEmuTaskId, START_PARAM_UPDATE_EVT, START_PARAM_UPDATE_EVT_DELAY);
-                PRINT("Connected..\n");
-            }
-            break;
+				// get connection handle
+				hidEmuConnHandle = event->connectionHandle;
+				tmos_start_task(hidEmuTaskId, START_PARAM_UPDATE_EVT, START_PARAM_UPDATE_EVT_DELAY);
+				PRINT("Connected..\n");
+			}
+			break;
 
-        case GAPROLE_CONNECTED_ADV:
-            if(pEvent->gap.opcode == GAP_MAKE_DISCOVERABLE_DONE_EVENT)
-            {
-                PRINT("Connected Advertising..\n");
-            }
-            break;
+		case GAPROLE_CONNECTED_ADV:
+			if(pEvent->gap.opcode == GAP_MAKE_DISCOVERABLE_DONE_EVENT)
+			{
+				PRINT("Connected Advertising..\n");
+			}
+			break;
 
-        case GAPROLE_WAITING:
-            if(pEvent->gap.opcode == GAP_END_DISCOVERABLE_DONE_EVENT)
-            {
-                PRINT("Waiting for advertising..\n");
-            }
-            else if(pEvent->gap.opcode == GAP_LINK_TERMINATED_EVENT)
-            {
-                PRINT("Disconnected.. Reason:%x\n", pEvent->linkTerminate.reason);
-            }
-            else if(pEvent->gap.opcode == GAP_LINK_ESTABLISHED_EVENT)
-            {
-                PRINT("Advertising timeout..\n");
-            }
-            // Enable advertising
-            {
-                uint8_t initial_advertising_enable = TRUE;
-                // Set the GAP Role Parameters
-                GAPRole_SetParameter(GAPROLE_ADVERT_ENABLED, sizeof(uint8_t), &initial_advertising_enable);
-            }
-            break;
+		case GAPROLE_WAITING:
+			if(pEvent->gap.opcode == GAP_END_DISCOVERABLE_DONE_EVENT)
+			{
+				PRINT("Waiting for advertising..\n");
+			}
+			else if(pEvent->gap.opcode == GAP_LINK_TERMINATED_EVENT)
+			{
+				PRINT("Disconnected.. Reason:%x\n", pEvent->linkTerminate.reason);
+			}
+			else if(pEvent->gap.opcode == GAP_LINK_ESTABLISHED_EVENT)
+			{
+				PRINT("Advertising timeout..\n");
+			}
+			// Enable advertising
+			{
+				uint8_t initial_advertising_enable = TRUE;
+				// Set the GAP Role Parameters
+				GAPRole_SetParameter(GAPROLE_ADVERT_ENABLED, sizeof(uint8_t), &initial_advertising_enable);
+			}
+			break;
 
-        case GAPROLE_ERROR:
-            PRINT("Error %x ..\n", pEvent->gap.opcode);
-            break;
+		case GAPROLE_ERROR:
+			PRINT("Error %x ..\n", pEvent->gap.opcode);
+			break;
 
-        default:
-            break;
-    }
+		default:
+			break;
+	}
 }
 
 /*********************************************************************
@@ -484,19 +484,19 @@ static void hidEmuStateCB(gapRole_States_t newState, gapRoleEvent_t *pEvent)
  *
  * @return  status
  */
-static uint8_t hidEmuRcvReport(uint8_t len, uint8_t *pData)
-{
-    // verify data length
-    if(len == HID_LED_OUT_RPT_LEN)
-    {
-        // set LEDs
-        return SUCCESS;
-    }
-    else
-    {
-        return ATT_ERR_INVALID_VALUE_SIZE;
-    }
-}
+// static uint8_t hidEmuRcvReport(uint8_t len, uint8_t *pData)
+// {
+// 	// verify data length
+// 	if(len == HID_LED_OUT_RPT_LEN)
+// 	{
+// 		// set LEDs
+// 		return SUCCESS;
+// 	}
+// 	else
+// 	{
+// 		return ATT_ERR_INVALID_VALUE_SIZE;
+// 	}
+// }
 
 /*********************************************************************
  * @fn      hidEmuRptCB
@@ -513,55 +513,50 @@ static uint8_t hidEmuRcvReport(uint8_t len, uint8_t *pData)
  * @return  GATT status code.
  */
 static uint8_t hidEmuRptCB(uint8_t id, uint8_t type, uint16_t uuid,
-                           uint8_t oper, uint16_t *pLen, uint8_t *pData)
+						uint8_t oper, uint16_t *pLen, uint8_t *pData)
 {
-    uint8_t status = SUCCESS;
+	uint8_t status = SUCCESS;
 PRINT("hidEmuRptCB:%d,0x%04X,%d,%d\n", type, uuid, oper, *pLen);
-    // write
-    if(oper == HID_DEV_OPER_WRITE)
-    {
-        if(uuid == REPORT_UUID)
-        {
-            // process write to LED output report; ignore others
-            if(type == HID_REPORT_TYPE_OUTPUT)
-            {
-                status = hidEmuRcvReport(*pLen, pData);
-				if(*pLen > 1) PRINT("pLen:%d,pData:%02X%02X\n", *pLen, *pData, *(pData + 1)); // LED Byte
-            }
-			else if(type == HID_REPORT_TYPE_FEATURE){
-				PRINT("Data:");
-				for(uint16_t i = 0; i < *pLen; i++) PRINT(" %02X", pData[i]);
-				PRINT(".\n");
-				// uint8_t tmpBuf[17] = {9,3,2,1};
-				// uint8_t ret = HidDev_Report(HID_RPT_ID_FEATURE, HID_REPORT_TYPE_FEATURE,
-				// 							sizeof(tmpBuf), tmpBuf);
-				// PRINT("BackFeature:0x%02X\n", ret);
+	// write
+	if(oper == HID_DEV_OPER_WRITE)
+	{
+		if(uuid == REPORT_UUID)
+		{
+			// process write to LED output report; ignore others
+			if(type == HID_REPORT_TYPE_OUTPUT)
+			{
+				// status = hidEmuRcvReport(*pLen, pData);
+				if(*pLen == 2){ // LED Byte
+					PRINT("pLen:%d,pData:%02X%02X\n", *pLen, *pData, *(pData + 1));
+				}
+				else if(1){ // Custom HID
+					// PRINT("Data:");
+					// for(uint16_t i = 0; i < *pLen; i++) PRINT(" %02X", pData[i]);
+					// PRINT(".\n");
+
+					uint8_t ret = HidDev_Report(HID_RPT_ID_KEY_IN, HID_REPORT_TYPE_INPUT,
+												*pLen, pData); // 环回
+					PRINT("BackFeature:0x%02X\n", ret);
+				}
 			}
-        }
+		}
 
-        if(status == SUCCESS)
-        {
-            status = Hid_SetParameter(id, type, uuid, *pLen, pData);
-        }
-    }
-    // read
-    else if(oper == HID_DEV_OPER_READ)
-    {
-		uint8_t tmpBuf[17] = {9,3,2,1};
-		// uint8_t ret = HidDev_Report(HID_RPT_ID_FEATURE, HID_REPORT_TYPE_FEATURE,
-		// 							sizeof(tmpBuf), tmpBuf);
-		// PRINT("BackFeature:0x%02X\n", ret);
-		// memcpy(pData, tmpBuf, sizeof(tmpBuf));
-		// *pLen = sizeof(tmpBuf);
-
-        status = Hid_GetParameter(id, type, uuid, pLen, pData);
-    }
-    // notifications enabled
-    else if(oper == HID_DEV_OPER_ENABLE)
-    {
-        tmos_start_task(hidEmuTaskId, START_REPORT_EVT, 500);
-    }
-    return status;
+		if(status == SUCCESS)
+		{
+			status = Hid_SetParameter(id, type, uuid, *pLen, pData);
+		}
+	}
+	// read
+	else if(oper == HID_DEV_OPER_READ)
+	{
+		status = Hid_GetParameter(id, type, uuid, pLen, pData);
+	}
+	// notifications enabled
+	else if(oper == HID_DEV_OPER_ENABLE)
+	{
+		tmos_start_task(hidEmuTaskId, START_REPORT_EVT, 500);
+	}
+	return status;
 }
 
 /*********************************************************************
@@ -575,8 +570,8 @@ PRINT("hidEmuRptCB:%d,0x%04X,%d,%d\n", type, uuid, oper, *pLen);
  */
 static void hidEmuEvtCB(uint8_t evt)
 {
-    // process enter/exit suspend or enter/exit boot mode
-    return;
+	// process enter/exit suspend or enter/exit boot mode
+	return;
 }
 
 /*********************************************************************
