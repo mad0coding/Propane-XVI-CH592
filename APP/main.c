@@ -85,6 +85,7 @@ int main(void)
     GAPRole_PeripheralInit();
     HidDev_Init();
     HidEmu_Init();
+	USB_Init();
     Main_Circulation();
 }
 
