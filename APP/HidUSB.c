@@ -2,50 +2,282 @@
  * File Name          : HidUSB.c
  * Author             : L&E
  * Version            : V1.0
- * Date               : 2025/08/04
- * Description        : Ä£ÄâUSB¸´ºÏÉè±¸£¬¼üÊó£¬Ö§³ÖÀàÃüÁî
+ * Date               : 2025/08/05
+ * Description        : æ¨¡æ‹ŸUSBå¤åˆè®¾å¤‡åŠè‡ªå®šä¹‰HIDé€šä¿¡
  *******************************************************************************/
 
-#include "CH59x_common.h"
+#include "HidUSB.h"
 
-#define DevEP0SIZE    0x40
-// Éè±¸ÃèÊö·û
-const uint8_t MyDevDescr[] = {0x12, 0x01, 0x10, 0x01, 0x00, 0x00, 0x00, DevEP0SIZE, 0x3d, 0x41, 0x07, 0x21, 0x00, 0x00,
-							0x00, 0x00, 0x00, 0x01};
-// ÅäÖÃÃèÊö·û
-const uint8_t MyCfgDescr[] = {
-	0x09, 0x02, 0x3b, 0x00, 0x02, 0x01, 0x00, 0xA0, 0x32, //ÅäÖÃÃèÊö·û
-	0x09, 0x04, 0x00, 0x00, 0x01, 0x03, 0x01, 0x01, 0x00, //½Ó¿ÚÃèÊö·û,¼üÅÌ
-	0x09, 0x21, 0x11, 0x01, 0x00, 0x01, 0x22, 0x3e, 0x00, //HIDÀàÃèÊö·û
-	0x07, 0x05, 0x81, 0x03, 0x08, 0x00, 0x0a,             //¶ËµãÃèÊö·û
-	0x09, 0x04, 0x01, 0x00, 0x01, 0x03, 0x01, 0x02, 0x00, //½Ó¿ÚÃèÊö·û,Êó±ê
-	0x09, 0x21, 0x10, 0x01, 0x00, 0x01, 0x22, 0x34, 0x00, //HIDÀàÃèÊö·û
-	0x07, 0x05, 0x82, 0x03, 0x04, 0x00, 0x0a              //¶ËµãÃèÊö·û
+#include "CH59x_common.h"
+#include "CONFIG.h"
+
+
+// è®¾å¤‡æè¿°ç¬¦
+static const uint8_t MyDevDescr[] = { // è®¾å¤‡æè¿°ç¬¦
+	0x12,//1. ç¬¬ä¸€ä¸ªå­—èŠ‚ 0x12 è¡¨ç¤ºè¯¥è®¾å¤‡æè¿°ç¬¦çš„é•¿åº¦ä¸º 18 å­—èŠ‚ã€‚
+	0x01,//2. ç¬¬äºŒä¸ªå­—èŠ‚ 0x01 è¡¨ç¤ºè¯¥æè¿°ç¬¦çš„ç±»å‹ä¸ºè®¾å¤‡æè¿°ç¬¦ (Device Descriptor)ã€‚
+	0x00,//3. ç¬¬ä¸‰ä¸ªå­—èŠ‚ 0x00 è¡¨ç¤ºUSBè§„èŒƒçš„ç‰ˆæœ¬å· (USB Specification Release Number) çš„ä½å­—èŠ‚ã€‚
+	0x02,//4. ç¬¬å››ä¸ªå­—èŠ‚ 0x02 è¡¨ç¤ºUSBè§„èŒƒçš„ç‰ˆæœ¬å·çš„é«˜å­—èŠ‚ã€‚
+	0x00,//5. ç¬¬äº”ä¸ªå­—èŠ‚ 0x00 è¡¨ç¤ºè¯¥è®¾å¤‡çš„è®¾å¤‡ç±»ä»£ç  (Device Class Code)ã€‚
+	0x00,//6. ç¬¬å…­ä¸ªå­—èŠ‚ 0x00 è¡¨ç¤ºè¯¥è®¾å¤‡çš„è®¾å¤‡å­ç±»ä»£ç  (Device Subclass Code)ã€‚
+	0x00,//7. ç¬¬ä¸ƒä¸ªå­—èŠ‚ 0x00 è¡¨ç¤ºè¯¥è®¾å¤‡çš„è®¾å¤‡åè®®ä»£ç  (Device Protocol Code)ã€‚
+	ENDP0_SIZE,//8. ç¬¬å…«ä¸ªå­—èŠ‚è¡¨ç¤ºè¯¥è®¾å¤‡çš„æœ€å¤§åŒ…é•¿åº¦ (Max Packet Size)ã€‚
+	VendorID & 0xFF,//9. ç¬¬ä¹ä¸ªå­—èŠ‚è¡¨ç¤ºè¯¥è®¾å¤‡çš„å‚å•†ID (Vendor ID) çš„ä½å­—èŠ‚ã€‚
+	VendorID >> 8,//10. ç¬¬åä¸ªå­—èŠ‚è¡¨ç¤ºè¯¥è®¾å¤‡çš„å‚å•†IDçš„é«˜å­—èŠ‚ã€‚
+	ProductID & 0xFF,//11. ç¬¬åä¸€ä¸ªå­—èŠ‚è¡¨ç¤ºè¯¥è®¾å¤‡çš„äº§å“ID (Product ID) çš„ä½å­—èŠ‚ã€‚
+	ProductID >> 8,//12. ç¬¬åäºŒä¸ªå­—èŠ‚è¡¨ç¤ºè¯¥è®¾å¤‡çš„äº§å“IDçš„é«˜å­—èŠ‚ã€‚
+	0x00,//13. ç¬¬åä¸‰ä¸ªå­—èŠ‚ 0x00 è¡¨ç¤ºè¯¥è®¾å¤‡çš„è®¾å¤‡ç‰ˆæœ¬å· (Device Release Number) çš„ä½å­—èŠ‚ã€‚
+	0x01,//14. ç¬¬åå››ä¸ªå­—èŠ‚ 0x01 è¡¨ç¤ºè¯¥è®¾å¤‡çš„è®¾å¤‡ç‰ˆæœ¬å·çš„é«˜å­—èŠ‚ã€‚
+	0x01,//15. ç¬¬åäº”ä¸ªå­—èŠ‚ 0x01 è¡¨ç¤ºè¯¥è®¾å¤‡çš„åˆ¶é€ å•†å­—ç¬¦ä¸²æè¿°ç¬¦ç´¢å¼• (Manufacturer String Index)ã€‚
+	0x02,//16. ç¬¬åå…­ä¸ªå­—èŠ‚ 0x02 è¡¨ç¤ºè¯¥è®¾å¤‡çš„äº§å“å­—ç¬¦ä¸²æè¿°ç¬¦ç´¢å¼• (Product String Index)ã€‚
+	0x03,//17. ç¬¬åä¸ƒä¸ªå­—èŠ‚ 0x00 è¡¨ç¤ºè¯¥è®¾å¤‡çš„åºåˆ—å·å­—ç¬¦ä¸²æè¿°ç¬¦ç´¢å¼• (Serial Number String Index)ã€‚
+	0x01//18. ç¬¬åå…«ä¸ªå­—èŠ‚ 0x01 è¡¨ç¤ºè¯¥è®¾å¤‡æ”¯æŒçš„é…ç½®æ•°ç›® (Number of Configurations)ã€‚
 };
-/* USBËÙ¶ÈÆ¥ÅäÃèÊö·û */
+
+/*HIDç±»æŠ¥æ–‡æè¿°ç¬¦*/
+static const uint8_t KeyRepDesc[/*285*/] = { // HIDæŠ¥æ–‡æè¿°ç¬¦
+	//é”®ç›˜
+	0x05, 0x01,					//	USAGE_PAGE (Generic Desktop)
+	0x09, 0x06,					//	USAGE (Keyboard)
+	0xa1, 0x01,					//	COLLECTION (Application)
+	0x85, 0x01,					//		REPORT_ID (1)
+	0x05, 0x07,					//		USAGE_PAGE (Keyboard)
+	0x19, 0xe0,					//		USAGE_MINIMUM (Keyboard LeftControl)
+	0x29, 0xe7,					//		USAGE_MAXIMUM (Keyboard Right GUI)
+	0x15, 0x00,					//		LOGICAL_MINIMUM (0)
+	0x25, 0x01,					//		LOGICAL_MAXIMUM (1)
+	0x75, 0x01,					//		REPORT_SIZE (1)
+	0x95, 0x08,					//		REPORT_COUNT (8)
+	0x81, 0x02,					//		INPUT (Data,Var,Abs)
+	0x95, 0x01,					//		REPORT_COUNT (1)
+	0x75, 0x08,					//		REPORT_SIZE (8)
+	0x81, 0x03,					//		INPUT (Cnst,Var,Abs)
+	
+	0x95, 0x13,					//		REPORT_COUNT (19)æŒ‰é”®æ•°
+	0x75, 0x08,					//		REPORT_SIZE (8)
+	0x15, 0x00,					//		LOGICAL_MINIMUM (0)
+	0x25, 0x65,					//		LOGICAL_MAXIMUM (101)
+	0x05, 0x07,					//		USAGE_PAGE (Keyboard)
+	0x19, 0x00,					//		USAGE_MINIMUM (Reserved (no event indicated))
+	0x29, 0x65,					//		USAGE_MAXIMUM (Keyboard Application)
+	0x81, 0x00,					//		INPUT (Data,Ary,Abs)
+	
+	0x95, 0x05,					//		REPORT_COUNT (5)
+	0x75, 0x01,					//		REPORT_SIZE (1)
+	0x05, 0x08,					//		USAGE_PAGE (LEDs)
+	0x19, 0x01,					//		USAGE_MINIMUM (Num Lock)
+	0x29, 0x05,					//		USAGE_MAXIMUM (Kana)
+	0x91, 0x02,					//		OUTPUT (Data,Var,Abs)
+	0x95, 0x01,					//		REPORT_COUNT (1)
+	0x75, 0x03,					//		REPORT_SIZE (3)
+	0x91, 0x03,					//		OUTPUT (Cnst,Var,Abs)
+	0xc0,						//	END_COLLECTION
+	
+	//é¼ æ ‡
+	0x05, 0x01,					//	USAGE_PAGE (Generic Desktop)
+	0x09, 0x02,					//	USAGE (Mouse)
+	0xa1, 0x01,					//	COLLECTION (Application)
+	0x85, 0x02,					//		REPORT_ID (2)
+	0x09, 0x01,					//		USAGE (Pointer)
+	0xa1, 0x00,					//		COLLECTION (Physical)
+	0x05, 0x09,					//			USAGE_PAGE (Button)
+	0x19, 0x01,					//			USAGE_MINIMUM (Button 1)
+	0x29, 0x03,					//			USAGE_MAXIMUM (Button 3)
+	0x15, 0x00,					//			LOGICAL_MINIMUM (0)
+	0x25, 0x01,					//			LOGICAL_MAXIMUM (1)
+	0x95, 0x03,					//			REPORT_COUNT (3)
+	0x75, 0x01,					//			REPORT_SIZE (1)
+	0x81, 0x02,					//			INPUT (Data,Var,Abs)
+	0x95, 0x01,					//			REPORT_COUNT (1)
+	0x75, 0x05,					//			REPORT_SIZE (5)
+	0x81, 0x03,					//			INPUT (Cnst,Var,Abs)
+	0x05, 0x01,					//			USAGE_PAGE (Generic Desktop)
+	0x09, 0x30,					//			USAGE (X)
+	0x09, 0x31,					//			USAGE (Y)
+	0x09, 0x38,					//			USAGE (Wheel)	
+	0x15, 0x81,					//			LOGICAL_MINIMUM (-127)
+	0x25, 0x7f,					//			LOGICAL_MAXIMUM (127)
+	0x75, 0x08,					//			REPORT_SIZE (8)
+	0x95, 0x03,					//			REPORT_COUNT (3)
+	0x81, 0x06,					//			INPUT (Data,Var,Rel)Relç›¸å¯¹å€¼,Absç»å¯¹å€¼
+	0xc0,						//		END_COLLECTION
+	0xc0,						//	END_COLLECTION
+	
+	//æŒ‡é’ˆä½ç½®
+	0x05, 0x0d,					// USAGE_PAGE (Digitizers)
+	//0x09, 0x02,					// USAGE (Pen)
+	0x09, 0x04,					// USAGE (Touch Screen)
+	0xa1, 0x01,					// COLLECTION (Application)
+	0x85, 0x03,					//		REPORT_ID (3)
+	0x09, 0x22,					//		USAGE (Finger)
+	//0x09, 0x20,					//		USAGE (Stylus)
+	0xa1, 0x00,					//		COLLECTION (Physical)
+	0x09, 0x42,					//			USAGE (Tip Switch)
+	0x09, 0x44,					//			USAGE (Barrel Switch)
+	0x09, 0x3c,					//			USAGE (Invert)
+	0x09, 0x45,					//			USAGE (Eraser Switch)
+	0x09, 0x32,					//			USAGE (In Range)
+	0x15, 0x00,					//			LOGICAL_MINIMUM (0)
+	0x25, 0x01,					//			LOGICAL_MAXIMUM (1)
+	0x75, 0x01,					//			REPORT_SIZE (1)
+	0x95, 0x05,					//			REPORT_COUNT (5)
+	0x81, 0x02,					//			INPUT (Data,Var,Abs)
+	0x95, 0x01,					//			REPORT_COUNT (1)
+	0x75, 0x03,					//			REPORT_SIZE (3)
+	0x81, 0x03,					//			INPUT (Cnst,Var,Abs)
+	0x75, 0x08,					//			REPORT_SIZE (8)
+	0x09, 0x51,					//			USAGE (Contact Identifier)
+	0x95, 0x01,					//			REPORT_COUNT (1)
+	0x81, 0x02,					//			INPUT (Data,Var,Abs)
+	0x05, 0x01,					//			USAGE_PAGE (Generic Desktop)
+	0x75, 0x10,					//			REPORT_SIZE (16)
+	0x26, 0xFF, 0x7F,			//			LOGICAL_MAXIMUM (32767)
+	0x46, 0xFF, 0x7F,			//			PHYSICAL_MAXIMUM (32767)
+	0x09, 0x30,					//			USAGE (X)
+	0x09, 0x31,					//			USAGE (Y)
+	0x95, 0x02,					//			REPORT_COUNT (2)
+	0x81, 0x02,					//			INPUT (Data,Var,Abs)Relç›¸å¯¹å€¼,Absç»å¯¹å€¼
+	0xc0,						//		END_COLLECTION
+	0xc0,						//	END_COLLECTION
+	
+	//åª’ä½“æ§åˆ¶
+	0x05,0x0C,					//	USAGE_PAGE (Consumer)
+	0x09,0x01,					//	USAGE (Consumer Control)
+	0xA1,0x01,					//	COLLECTION (Applicatior)
+	0x85,0x04,					//		REPORT_ID (4)
+	0xA1,0x00,					//		COLLECTION(Physical)
+	0x09,0xE9,					//			USAGE (Volume Increment)
+	0x09,0xEA,					//			USAGE (Volume Decrement)
+	0x09,0xE2,					//			USAGE (Mute)
+	0x09,0xCD,					//			USAGE (Play/Pause)
+	0x09,0xB5,					//			USAGE (Scan Next Track)
+	0x09,0xB6,					//			USAGE (Scan Previous Track)
+	0x35,0x00,					//			PHYSICAL_MINIMUM (0)
+	0x45,0x07,					//			PHYSICAL_MAXIMUM (7)
+	0x15,0x00,					//			LOGICAL_MINIMUM (0)
+	0x25,0x01,					//			LOCAL_MAXIMUM (1)
+	0x75,0x01,					//			REPORT_SIZE (1)
+	0x95,0x06,					//			REPORT_COUNT (6)
+	0x81,0x02,					//			INPUT (Data,Var,Abs)
+	0x75,0x01,					//			REPORT_SIZE (1)
+	0x95,0x02,					//			REPORT_COUNT (2)
+	0x81,0x01,					//			INPUT (Cnst,Ary,Abs)
+	0xC0,						//		END_COLLECTION
+	0xC0,						//	END_COLLECTION
+	
+	// Dial
+	0x05,0x01,          		//	USAGE_PAGE(Generic Desktop Controls)
+	0x09,0x0E,          		//	LOCAL_USAGE(Reserved)
+	0xA1,0x01,          		//	COLLECTION(Applicatior)
+	0x85,0x05,          		//		REPORT_ID(5)
+	0x05,0x0D,          		//		USAGE_PAGE(Digitizer)
+	0x09,0x21,          		//		LOCAL_USAGE(Puck)
+	0xA1,0x00,          		//		MAIN_COLLECTION(Physical)
+	0x05,0x09,          		//		USAGE_PAGE(Button)
+	0x09,0x01,          		//		LOCAL_USAGE(Button 1 (primary/trigger))
+	0x95,0x01,          		//		REPORT_COUNT(1)
+	0x75,0x01,          		//		REPORT_SIZE(1)
+	0x15,0x00,          		//		LOGICAL_MINIMUM(0)
+	0x25,0x01,          		//		LOCAL_MAXIMUM(1)
+	0x81,0x02,          		//		INPUT(data var absolute NoWrap linear) Input 0.1
+	0x05,0x01,          		//		USAGE_PAGE(Generic Desktop Controls)
+	0x09,0x37,          		//		LOCAL_USAGE(Dial)
+	0x95,0x01,          		//		REPORT_COUNT(1)
+	0x75,0x0F,          		//		REPORT_SIZE(15)
+	0x55,0x0F,          		//		UNIT_EXPONENT(15)
+	0x65,0x14,          		//		REPORT_UNIT(20)
+	0x36,0xF0,0xF1,     		//		PHYSICAL_MINIMUM(61936)
+	0x46,0x10,0x0E,     		//		PHYSICAL_MAXIMUM(3600)
+	0x16,0xF0,0xF1,     		//		LOGICAL_MINIMUM(-3600)
+	0x26,0x10,0x0E,     		//		LOCAL_MAXIMUM(3600)
+	0x81,0x06,          		//		INPUT(data var relative NoWrap linear) Input 2.0
+	0xC0,               		//		END_COLLECTION
+	0xC0,               		//	END_COLLECTION
+};
+static const uint8_t ComRepDesc[/*34*/] = { // è‡ªå®šä¹‰HIDæŠ¥æ–‡æè¿°ç¬¦
+	0x06, 0x00, 0xff, 	// Usage page Vendor defined ( FF00H )
+	0x09, 0x01, 		// Local usage 1
+	0xa1, 0x01, 		// Collation Application
+	0x09, 0x02, 		// Local usage 2
+	0x15, 0x00, 		// Logical min ( 0H )
+	0x26, 0xff, 0x00,	// Logical max ( FFH )
+	0x75, 0x08,  		// Report size ( 08H )
+	0x95, 0x40, 		// Report count ( 40H )
+	0x81, 0x06,  		// Input ( Data, Relative, Wrap )
+	0x09, 0x02, 		// Local usage 2
+	0x15, 0x00,  		// Logical min ( 0H )
+	0x26, 0xff, 0x00,	// Logical max ( FFH )
+	0x75, 0x08, 		// Report size ( 08H )
+	0x95, 0x40, 		// Report count ( 40H )
+	0x91, 0x06, 		// Output ( Data, Relative, Wrap )
+	0xc0,				// END_COLLECTION
+};
+static const uint8_t RgbRepDesc[/*34*/] = { // RGBè‡ªå®šä¹‰HIDæŠ¥æ–‡æè¿°ç¬¦
+	0x06, 0x01, 0xff, 	// Usage page Vendor defined ( FF01H )
+	0x09, 0x03, 		// Local usage 3
+	0xa1, 0x01, 		// Collation Application
+	0x09, 0x04, 		// Local usage 4
+	0x15, 0x00, 		// Logical min ( 0H )
+	0x26, 0xff, 0x00,	// Logical max ( FFH )
+	0x75, 0x08,  		// Report size ( 08H )
+	0x95, 0x40, 		// Report count ( 40H )
+	0x81, 0x06,  		// Input ( Data, Relative, Wrap )
+	0x09, 0x04, 		// Local usage 4
+	0x15, 0x00,  		// Logical min ( 0H )
+	0x26, 0xff, 0x00,	// Logical max ( FFH )
+	0x75, 0x08, 		// Report size ( 08H )
+	0x95, 0x40, 		// Report count ( 40H )
+	0x91, 0x06, 		// Output ( Data, Relative, Wrap )
+	0xc0,				// END_COLLECTION
+};
+
+// é…ç½®æè¿°ç¬¦
+static const uint8_t MyCfgDescr[] = {//é…ç½®æè¿°ç¬¦
+	0x09,	// 1. ç¬¬ä¸€ä¸ªå­—èŠ‚ 0x09 è¡¨ç¤ºè¯¥é…ç½®æè¿°ç¬¦çš„é•¿åº¦ä¸º 9 å­—èŠ‚
+	0x02,	// 2. ç¬¬äºŒä¸ªå­—èŠ‚ 0x02 è¡¨ç¤ºè¯¥æè¿°ç¬¦çš„ç±»å‹ä¸ºé…ç½®æè¿°ç¬¦ (Configuration Descriptor)
+	9+32+32+32,	// 3. ç¬¬ä¸‰ä¸ªå­—èŠ‚ 66 è¡¨ç¤ºé…ç½®æè¿°ç¬¦çš„æ€»é•¿åº¦ (Total Length) çš„ä½å­—èŠ‚
+	0x00,	// 4. ç¬¬å››ä¸ªå­—èŠ‚ 0x00 è¡¨ç¤ºé…ç½®æè¿°ç¬¦çš„æ€»é•¿åº¦çš„é«˜å­—èŠ‚
+	USBD_MAX_NUM_INTERFACES,	// 5. ç¬¬äº”ä¸ªå­—èŠ‚ 0x02 è¡¨ç¤ºè¯¥é…ç½®çš„æ¥å£æ•°ç›® (NumInterfaces)
+	0x01,	// 6. ç¬¬å…­ä¸ªå­—èŠ‚ 0x01 è¡¨ç¤ºé…ç½®æè¿°ç¬¦çš„æ ‡è¯†ç¬¦ (Configuration Value)
+	0x00,	// 7. ç¬¬ä¸ƒä¸ªå­—èŠ‚ 0x00 è¡¨ç¤ºè¯¥é…ç½®çš„æè¿°å­—ç¬¦ä¸²ç´¢å¼• (Configuration String Index)
+	0xA0,	// 8. ç¬¬å…«ä¸ªå­—èŠ‚ 0xA0 è¡¨ç¤ºè¯¥é…ç½®çš„ç‰¹æ€§æ ‡å¿— (Attributes)ï¼ŒA0=0b10100000ï¼Œbit7å¿…é¡»1ï¼Œbit6ä¸ºæ˜¯å¦è‡ªä¾›ç”µï¼Œbit5ä¸ºæ˜¯å¦è¿œç¨‹å”¤é†’
+	250,	// 9. ç¬¬ä¹ä¸ªå­—èŠ‚ 0x32 è¡¨ç¤ºè¯¥é…ç½®çš„æœ€å¤§åŠŸç‡ (Max Power)ï¼Œè¿™é‡Œçš„å€¼ 0x32 è¡¨ç¤ºè®¾å¤‡ä½¿ç”¨çš„æœ€å¤§ç”µæµä¸º (250 * 2 mA) = 500 mA
+
+	0x09,0x04,USBD_HID_INTERFACE,0x00,2,0x03,0x01,0x00,0x00,							// HIDæ¥å£æè¿°ç¬¦,1ç«¯ç‚¹
+	0x09,0x21,0x11,0x01,0x00,0x01,0x22,sizeof(KeyRepDesc)&0xFF,sizeof(KeyRepDesc)>>8,	// HIDç±»æè¿°ç¬¦
+	0x07,0x05,HID_EPIN_ADDR,0x03,ENDP1_IN_SIZE,0x00,HID_FS_BINTERVAL,					// ç«¯ç‚¹æè¿°ç¬¦,INç«¯ç‚¹1
+	0x07,0x05,HID_EPOUT_ADDR,0x03,ENDP1_OUT_SIZE,0x00,HID_FS_BINTERVAL,					// ç«¯ç‚¹æè¿°ç¬¦,OUTç«¯ç‚¹1
+	
+	0x09,0x04,USBD_CUSTOM_HID_INTERFACE,0x00,2,0x03,0x00,0x00,0x00,						// CustomHIDæ¥å£æè¿°ç¬¦,2ç«¯ç‚¹
+	0x09,0x21,0x10,0x01,0x21,0x01,0X22,sizeof(ComRepDesc),0x00,							// HIDç±»æè¿°ç¬¦
+	0x07,0x05,CUSTOM_HID_EPIN_ADDR,0x03,ENDP2_IN_SIZE,0x00,CUSTOM_HID_FS_BINTERVAL,		// ç«¯ç‚¹æè¿°ç¬¦,INç«¯ç‚¹2
+	0x07,0x05,CUSTOM_HID_EPOUT_ADDR,0x03,ENDP2_OUT_SIZE,0x00,CUSTOM_HID_FS_BINTERVAL,	// ç«¯ç‚¹æè¿°ç¬¦,OUTç«¯ç‚¹2
+	
+	0x09,0x04,USBD_RGB_HID_INTERFACE,0x00,2,0x03,0x00,0x00,0x00,				// RgbHIDæ¥å£æè¿°ç¬¦,2ç«¯ç‚¹
+	0x09,0x21,0x10,0x01,0x21,0x01,0X22,sizeof(RgbRepDesc),0x00,					// HIDç±»æè¿°ç¬¦
+	0x07,0x05,RGB_HID_EPIN_ADDR,0x03,ENDP3_IN_SIZE,0x00,RGB_HID_FS_BINTERVAL,	// ç«¯ç‚¹æè¿°ç¬¦,INç«¯ç‚¹3
+	0x07,0x05,RGB_HID_EPOUT_ADDR,0x03,ENDP3_OUT_SIZE,0x00,RGB_HID_FS_BINTERVAL,	// ç«¯ç‚¹æè¿°ç¬¦,OUTç«¯ç‚¹3
+};
+
+/* USBé€Ÿåº¦åŒ¹é…æè¿°ç¬¦ */
 const uint8_t My_QueDescr[] = {0x0A, 0x06, 0x00, 0x02, 0xFF, 0x00, 0xFF, 0x40, 0x01, 0x00};
 
-/* USBÈ«ËÙÄ£Ê½,ÆäËûËÙ¶ÈÅäÖÃÃèÊö·û */
+/* USBå…¨é€Ÿæ¨¡å¼,å…¶ä»–é€Ÿåº¦é…ç½®æè¿°ç¬¦ */
 uint8_t USB_FS_OSC_DESC[sizeof(MyCfgDescr)] = {
-	0x09, 0x07, /* ÆäËû²¿·ÖÍ¨¹ı³ÌĞò¸´ÖÆ */
+	0x09, 0x07, /* å…¶ä»–éƒ¨åˆ†é€šè¿‡ç¨‹åºå¤åˆ¶ */
 };
 
-// ÓïÑÔÃèÊö·û
+// è¯­è¨€æè¿°ç¬¦
 const uint8_t MyLangDescr[] = {0x04, 0x03, 0x09, 0x04};
-// ³§¼ÒĞÅÏ¢
-const uint8_t MyManuInfo[] = {0x0E, 0x03, 'w', 0, 'c', 0, 'h', 0, '.', 0, 'c', 0, 'n', 0};
-// ²úÆ·ĞÅÏ¢
-const uint8_t MyProdInfo[] = {0x0C, 0x03, 'C', 0, 'H', 0, '5', 0, '9', 0, 'x', 0};
-/*HIDÀà±¨±íÃèÊö·û*/
-const uint8_t KeyRepDesc[] = {0x05, 0x01, 0x09, 0x06, 0xA1, 0x01, 0x05, 0x07, 0x19, 0xe0, 0x29, 0xe7, 0x15, 0x00, 0x25,
-							0x01, 0x75, 0x01, 0x95, 0x08, 0x81, 0x02, 0x95, 0x01, 0x75, 0x08, 0x81, 0x01, 0x95, 0x03,
-							0x75, 0x01, 0x05, 0x08, 0x19, 0x01, 0x29, 0x03, 0x91, 0x02, 0x95, 0x05, 0x75, 0x01, 0x91,
-							0x01, 0x95, 0x06, 0x75, 0x08, 0x26, 0xff, 0x00, 0x05, 0x07, 0x19, 0x00, 0x29, 0x91, 0x81,
-							0x00, 0xC0};
-const uint8_t MouseRepDesc[] = {0x05, 0x01, 0x09, 0x02, 0xA1, 0x01, 0x09, 0x01, 0xA1, 0x00, 0x05, 0x09, 0x19, 0x01, 0x29,
-								0x03, 0x15, 0x00, 0x25, 0x01, 0x75, 0x01, 0x95, 0x03, 0x81, 0x02, 0x75, 0x05, 0x95, 0x01,
-								0x81, 0x01, 0x05, 0x01, 0x09, 0x30, 0x09, 0x31, 0x09, 0x38, 0x15, 0x81, 0x25, 0x7f, 0x75,
-								0x08, 0x95, 0x03, 0x81, 0x06, 0xC0, 0xC0};
+// å‚å®¶ä¿¡æ¯
+const uint8_t MyManuInfo[] = {36,0x03,
+	'L',0,'i',0,'g',0,'h',0,'t',0,'&',0,'E',0,'l',0,'e',0,'c',0,'t',0,'r',0,'i',0,'c',0,'i',0,'t',0,'y',0
+};
+// äº§å“ä¿¡æ¯
+const uint8_t MyProdInfo[] = {24,0x03,'P',0,'r',0,'o',0,'p',0,'a',0,'n',0,'e',0,'-',0,'U',0,'S',0,'B',0};
+
+// åºåˆ—å·
+uint8_t MySrNumInfo[26] = {26,0x03,'P',0,'r',0,'o',0,'p',0,'a',0,'n',0,'e',0,'-',0,'-',0,'U',0,'S',0,'B',0}; // åºåˆ—å·å­—ç¬¦ä¸² åˆå§‹åŒ–æ—¶åŠ è½½
 
 /**********************************************************/
 uint8_t        DevConfig, Ready;
@@ -54,48 +286,48 @@ uint16_t       SetupReqLen;
 const uint8_t *pDescr;
 uint8_t        Report_Value = 0x00;
 uint8_t        Idle_Value = 0x00;
-uint8_t        USB_SleepStatus = 0x00; /* USBË¯Ãß×´Ì¬ */
+uint8_t        USB_SleepStatus = 0x00; /* USBç¡çœ çŠ¶æ€ */
 
-/*Êó±ê¼üÅÌÊı¾İ*/
-uint8_t HIDMouse[4] = {0x0, 0x0, 0x0, 0x0};
-uint8_t HIDKey[8] = {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0};
-/******** ÓÃ»§×Ô¶¨Òå·ÖÅä¶ËµãRAM ****************************************/
-__attribute__((aligned(4))) uint8_t EP0_Databuf[64 + 64 + 64]; //ep0(64)+ep4_out(64)+ep4_in(64)
-__attribute__((aligned(4))) uint8_t EP1_Databuf[64 + 64];      //ep1_out(64)+ep1_in(64)
-__attribute__((aligned(4))) uint8_t EP2_Databuf[64 + 64];      //ep2_out(64)+ep2_in(64)
-__attribute__((aligned(4))) uint8_t EP3_Databuf[64 + 64];      //ep3_out(64)+ep3_in(64)
+/*é¼ æ ‡é”®ç›˜æ•°æ®*/
+// uint8_t HIDMouse[4] = {0x0, 0x0, 0x0, 0x0};
+// uint8_t HIDKey[8] = {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0};
+/******** ç”¨æˆ·è‡ªå®šä¹‰åˆ†é…ç«¯ç‚¹RAM ****************************************/
+__attribute__((aligned(4))) uint8_t EP0_Databuf[64 + 64 + 64];	// ep0(64)+ep4_out(64)+ep4_in(64)
+__attribute__((aligned(4))) uint8_t EP1_Databuf[64 + 64];		// ep1_out(64)+ep1_in(64)
+__attribute__((aligned(4))) uint8_t EP2_Databuf[64 + 64];		// ep2_out(64)+ep2_in(64)
+__attribute__((aligned(4))) uint8_t EP3_Databuf[64 + 64];		// ep3_out(64)+ep3_in(64)
 
 /*********************************************************************
  * @fn      USB_DevTransProcess
  *
- * @brief   USB ´«Êä´¦Àíº¯Êı ÓÉÖĞ¶Ïº¯Êıµ÷ÓÃ
+ * @brief   USB ä¼ è¾“å¤„ç†å‡½æ•° ç”±ä¸­æ–­å‡½æ•°è°ƒç”¨
  *
  * @return  none
  */
 void USB_DevTransProcess(void)
 {
-	uint8_t len, chtype;
-	uint8_t intflag, errflag = 0;
+	uint16_t len;
+	uint8_t chtype, intflag, errflag = 0;
 
 	intflag = R8_USB_INT_FG;
 	if(intflag & RB_UIF_TRANSFER)
 	{
-		if((R8_USB_INT_ST & MASK_UIS_TOKEN) != MASK_UIS_TOKEN) // ·Ç¿ÕÏĞ
+		if((R8_USB_INT_ST & MASK_UIS_TOKEN) != MASK_UIS_TOKEN) // éç©ºé—²
 		{
 			switch(R8_USB_INT_ST & (MASK_UIS_TOKEN | MASK_UIS_ENDP))
-			// ·ÖÎö²Ù×÷ÁîÅÆºÍ¶ËµãºÅ
+			// åˆ†ææ“ä½œä»¤ç‰Œå’Œç«¯ç‚¹å·
 			{
 				case UIS_TOKEN_IN:
 				{
 					switch(SetupReqCode)
 					{
 						case USB_GET_DESCRIPTOR:
-							len = SetupReqLen >= DevEP0SIZE ? DevEP0SIZE : SetupReqLen; // ±¾´Î´«Êä³¤¶È
-							memcpy(pEP0_DataBuf, pDescr, len);                          /* ¼ÓÔØÉÏ´«Êı¾İ */
+							len = SetupReqLen >= ENDP0_SIZE ? ENDP0_SIZE : SetupReqLen; // æœ¬æ¬¡ä¼ è¾“é•¿åº¦
+							memcpy(pEP0_DataBuf, pDescr, len);                          /* åŠ è½½ä¸Šä¼ æ•°æ® */
 							SetupReqLen -= len;
 							pDescr += len;
 							R8_UEP0_T_LEN = len;
-							R8_UEP0_CTRL ^= RB_UEP_T_TOG; // ·­×ª
+							R8_UEP0_CTRL ^= RB_UEP_T_TOG; // ç¿»è½¬
 							break;
 						case USB_SET_ADDRESS:
 							R8_USB_DEV_AD = (R8_USB_DEV_AD & RB_UDA_GP_BIT) | SetupReqLen;
@@ -106,7 +338,7 @@ void USB_DevTransProcess(void)
 							break;
 
 						default:
-							R8_UEP0_T_LEN = 0; // ×´Ì¬½×¶ÎÍê³ÉÖĞ¶Ï»òÕßÊÇÇ¿ÖÆÉÏ´«0³¤¶ÈÊı¾İ°ü½áÊø¿ØÖÆ´«Êä
+							R8_UEP0_T_LEN = 0; // çŠ¶æ€é˜¶æ®µå®Œæˆä¸­æ–­æˆ–è€…æ˜¯å¼ºåˆ¶ä¸Šä¼ 0é•¿åº¦æ•°æ®åŒ…ç»“æŸæ§åˆ¶ä¼ è¾“
 							R8_UEP0_CTRL = UEP_R_RES_ACK | UEP_T_RES_NAK;
 							break;
 					}
@@ -128,7 +360,7 @@ void USB_DevTransProcess(void)
 				case UIS_TOKEN_OUT | 1:
 				{
 					if(R8_USB_INT_ST & RB_UIS_TOG_OK)
-					{ // ²»Í¬²½µÄÊı¾İ°ü½«¶ªÆú
+					{ // ä¸åŒæ­¥çš„æ•°æ®åŒ…å°†ä¸¢å¼ƒ
 						R8_UEP1_CTRL ^= RB_UEP_R_TOG;
 						len = R8_USB_RX_LEN;
 						DevEP1_OUT_Deal(len);
@@ -144,7 +376,7 @@ void USB_DevTransProcess(void)
 				case UIS_TOKEN_OUT | 2:
 				{
 					if(R8_USB_INT_ST & RB_UIS_TOG_OK)
-					{ // ²»Í¬²½µÄÊı¾İ°ü½«¶ªÆú
+					{ // ä¸åŒæ­¥çš„æ•°æ®åŒ…å°†ä¸¢å¼ƒ
 						R8_UEP2_CTRL ^= RB_UEP_R_TOG;
 						len = R8_USB_RX_LEN;
 						DevEP2_OUT_Deal(len);
@@ -160,7 +392,7 @@ void USB_DevTransProcess(void)
 				case UIS_TOKEN_OUT | 3:
 				{
 					if(R8_USB_INT_ST & RB_UIS_TOG_OK)
-					{ // ²»Í¬²½µÄÊı¾İ°ü½«¶ªÆú
+					{ // ä¸åŒæ­¥çš„æ•°æ®åŒ…å°†ä¸¢å¼ƒ
 						R8_UEP3_CTRL ^= RB_UEP_R_TOG;
 						len = R8_USB_RX_LEN;
 						DevEP3_OUT_Deal(len);
@@ -194,7 +426,7 @@ void USB_DevTransProcess(void)
 			}
 			R8_USB_INT_FG = RB_UIF_TRANSFER;
 		}
-		if(R8_USB_INT_ST & RB_UIS_SETUP_ACT) // Setup°ü´¦Àí
+		if(R8_USB_INT_ST & RB_UIS_SETUP_ACT) // SetupåŒ…å¤„ç†
 		{
 			R8_UEP0_CTRL = RB_UEP_R_TOG | RB_UEP_T_TOG | UEP_R_RES_ACK | UEP_T_RES_NAK;
 			SetupReqLen = pSetupReqPak->wLength;
@@ -205,11 +437,11 @@ void USB_DevTransProcess(void)
 			errflag = 0;
 			if((pSetupReqPak->bRequestType & USB_REQ_TYP_MASK) != USB_REQ_TYP_STANDARD)
 			{
-				/* ·Ç±ê×¼ÇëÇó */
-				/* ÆäËüÇëÇó,ÈçÀàÇëÇó£¬²úÉÌÇëÇóµÈ */
+				/* éæ ‡å‡†è¯·æ±‚ */
+				/* å…¶å®ƒè¯·æ±‚,å¦‚ç±»è¯·æ±‚ï¼Œäº§å•†è¯·æ±‚ç­‰ */
 				if(pSetupReqPak->bRequestType & 0x40)
 				{
-					/* ³§ÉÌÇëÇó */
+					/* å‚å•†è¯·æ±‚ */
 				}
 				else if(pSetupReqPak->bRequestType & 0x20)
 				{
@@ -217,7 +449,7 @@ void USB_DevTransProcess(void)
 					{
 						case DEF_USB_SET_IDLE: /* 0x0A: SET_IDLE */
 							Idle_Value = EP0_Databuf[3];
-							break; //Õâ¸öÒ»¶¨ÒªÓĞ
+							break; // è¿™ä¸ªä¸€å®šè¦æœ‰
 
 						case DEF_USB_SET_REPORT: /* 0x09: SET_REPORT */
 							break;
@@ -241,7 +473,7 @@ void USB_DevTransProcess(void)
 					}
 				}
 			}
-			else /* ±ê×¼ÇëÇó */
+			else /* æ ‡å‡†è¯·æ±‚ */
 			{
 				switch(SetupReqCode)
 				{
@@ -266,19 +498,21 @@ void USB_DevTransProcess(void)
 							case USB_DESCR_TYP_HID:
 								switch((pSetupReqPak->wIndex) & 0xff)
 								{
-									/* Ñ¡Ôñ½Ó¿Ú */
+									/* é€‰æ‹©æ¥å£ */
 									case 0:
 										pDescr = (uint8_t *)(&MyCfgDescr[18]);
 										len = 9;
 										break;
-
 									case 1:
-										pDescr = (uint8_t *)(&MyCfgDescr[43]);
+										pDescr = (uint8_t *)(&MyCfgDescr[50]);
 										len = 9;
 										break;
-
+									case 2:
+										pDescr = (uint8_t *)(&MyCfgDescr[82]);
+										len = 9;
+										break;
 									default:
-										/* ²»Ö§³ÖµÄ×Ö·û´®ÃèÊö·û */
+										/* ä¸æ”¯æŒçš„å­—ç¬¦ä¸²æè¿°ç¬¦ */
 										errflag = 0xff;
 										break;
 								}
@@ -286,19 +520,23 @@ void USB_DevTransProcess(void)
 
 							case USB_DESCR_TYP_REPORT:
 							{
-								if(((pSetupReqPak->wIndex) & 0xff) == 0) //½Ó¿Ú0±¨±íÃèÊö·û
+								if(((pSetupReqPak->wIndex) & 0xff) == 0) // æ¥å£0æŠ¥è¡¨æè¿°ç¬¦
 								{
-									pDescr = KeyRepDesc; //Êı¾İ×¼±¸ÉÏ´«
+									pDescr = KeyRepDesc; // æ•°æ®å‡†å¤‡ä¸Šä¼ 
 									len = sizeof(KeyRepDesc);
 								}
-								else if(((pSetupReqPak->wIndex) & 0xff) == 1) //½Ó¿Ú1±¨±íÃèÊö·û
+								else if(((pSetupReqPak->wIndex) & 0xff) == 1) // æ¥å£1æŠ¥è¡¨æè¿°ç¬¦
 								{
-									pDescr = MouseRepDesc; //Êı¾İ×¼±¸ÉÏ´«
-									len = sizeof(MouseRepDesc);
-									Ready = 1; //Èç¹ûÓĞ¸ü¶à½Ó¿Ú£¬¸Ã±ê×¼Î»Ó¦¸ÃÔÚ×îºóÒ»¸ö½Ó¿ÚÅäÖÃÍê³ÉºóÓĞĞ§
+									pDescr = ComRepDesc; // æ•°æ®å‡†å¤‡ä¸Šä¼ 
+									len = sizeof(ComRepDesc);
 								}
-								else
-									len = 0xff; //±¾³ÌĞòÖ»ÓĞ2¸ö½Ó¿Ú£¬Õâ¾ä»°Õı³£²»¿ÉÄÜÖ´ĞĞ
+								else if(((pSetupReqPak->wIndex) & 0xff) == 2) // æ¥å£2æŠ¥è¡¨æè¿°ç¬¦
+								{
+									pDescr = RgbRepDesc; // æ•°æ®å‡†å¤‡ä¸Šä¼ 
+									len = sizeof(RgbRepDesc);
+									Ready = 1; // å¦‚æœæœ‰æ›´å¤šæ¥å£ è¯¥æ ‡å¿—ä½åº”åœ¨æœ€åä¸€ä¸ªæ¥å£é…ç½®å®Œæˆåæœ‰æ•ˆ
+								}
+								else len = 0xff; // åªæœ‰3ä¸ªæ¥å£ å…¶ä»–ä¸ºé”™è¯¯
 							}
 							break;
 
@@ -306,6 +544,10 @@ void USB_DevTransProcess(void)
 							{
 								switch((pSetupReqPak->wValue) & 0xff)
 								{
+									case 0:
+										pDescr = MyLangDescr;
+										len = MyLangDescr[0];
+										break;
 									case 1:
 										pDescr = MyManuInfo;
 										len = MyManuInfo[0];
@@ -314,12 +556,12 @@ void USB_DevTransProcess(void)
 										pDescr = MyProdInfo;
 										len = MyProdInfo[0];
 										break;
-									case 0:
-										pDescr = MyLangDescr;
-										len = MyLangDescr[0];
+									case 3:
+										pDescr = MySrNumInfo;
+										len = MySrNumInfo[0];
 										break;
 									default:
-										errflag = 0xFF; // ²»Ö§³ÖµÄ×Ö·û´®ÃèÊö·û
+										errflag = 0xFF; // ä¸æ”¯æŒçš„å­—ç¬¦ä¸²æè¿°ç¬¦
 										break;
 								}
 							}
@@ -340,9 +582,8 @@ void USB_DevTransProcess(void)
 								errflag = 0xff;
 								break;
 						}
-						if(SetupReqLen > len)
-							SetupReqLen = len; //Êµ¼ÊĞèÉÏ´«×Ü³¤¶È
-						len = (SetupReqLen >= DevEP0SIZE) ? DevEP0SIZE : SetupReqLen;
+						if(SetupReqLen > len) SetupReqLen = len; // å®é™…éœ€ä¸Šä¼ æ€»é•¿åº¦
+						len = (SetupReqLen >= ENDP0_SIZE) ? ENDP0_SIZE : SetupReqLen;
 						memcpy(pEP0_DataBuf, pDescr, len);
 						pDescr += len;
 					}
@@ -354,8 +595,7 @@ void USB_DevTransProcess(void)
 
 					case USB_GET_CONFIGURATION:
 						pEP0_DataBuf[0] = DevConfig;
-						if(SetupReqLen > 1)
-							SetupReqLen = 1;
+						if(SetupReqLen > 1) SetupReqLen = 1;
 						break;
 
 					case USB_SET_CONFIGURATION:
@@ -364,7 +604,7 @@ void USB_DevTransProcess(void)
 
 					case USB_CLEAR_FEATURE:
 					{
-						if((pSetupReqPak->bRequestType & USB_REQ_RECIP_MASK) == USB_REQ_RECIP_ENDP) // ¶Ëµã
+						if((pSetupReqPak->bRequestType & USB_REQ_RECIP_MASK) == USB_REQ_RECIP_ENDP) // ç«¯ç‚¹
 						{
 							switch((pSetupReqPak->wIndex) & 0xff)
 							{
@@ -387,7 +627,7 @@ void USB_DevTransProcess(void)
 									R8_UEP1_CTRL = (R8_UEP1_CTRL & ~(RB_UEP_R_TOG | MASK_UEP_R_RES)) | UEP_R_RES_ACK;
 									break;
 								default:
-									errflag = 0xFF; // ²»Ö§³ÖµÄ¶Ëµã
+									errflag = 0xFF; // ä¸æ”¯æŒçš„ç«¯ç‚¹
 									break;
 							}
 						}
@@ -408,7 +648,7 @@ void USB_DevTransProcess(void)
 					case USB_SET_FEATURE:
 						if((pSetupReqPak->bRequestType & USB_REQ_RECIP_MASK) == USB_REQ_RECIP_ENDP)
 						{
-							/* ¶Ëµã */
+							/* ç«¯ç‚¹ */
 							switch(pSetupReqPak->wIndex)
 							{
 								case 0x83:
@@ -430,8 +670,8 @@ void USB_DevTransProcess(void)
 									R8_UEP1_CTRL = (R8_UEP1_CTRL & ~(RB_UEP_R_TOG | MASK_UEP_R_RES)) | UEP_R_RES_STALL;
 									break;
 								default:
-									/* ²»Ö§³ÖµÄ¶Ëµã */
-									errflag = 0xFF; // ²»Ö§³ÖµÄ¶Ëµã
+									/* ä¸æ”¯æŒçš„ç«¯ç‚¹ */
+									errflag = 0xFF; // ä¸æ”¯æŒçš„ç«¯ç‚¹
 									break;
 							}
 						}
@@ -439,7 +679,7 @@ void USB_DevTransProcess(void)
 						{
 							if(pSetupReqPak->wValue == 1)
 							{
-								/* ÉèÖÃË¯Ãß */
+								/* è®¾ç½®ç¡çœ  */
 								USB_SleepStatus |= 0x01;
 							}
 						}
@@ -451,8 +691,7 @@ void USB_DevTransProcess(void)
 
 					case USB_GET_INTERFACE:
 						pEP0_DataBuf[0] = 0x00;
-						if(SetupReqLen > 1)
-							SetupReqLen = 1;
+						if(SetupReqLen > 1) SetupReqLen = 1;
 						break;
 
 					case USB_SET_INTERFACE:
@@ -461,7 +700,7 @@ void USB_DevTransProcess(void)
 					case USB_GET_STATUS:
 						if((pSetupReqPak->bRequestType & USB_REQ_RECIP_MASK) == USB_REQ_RECIP_ENDP)
 						{
-							/* ¶Ëµã */
+							/* ç«¯ç‚¹ */
 							pEP0_DataBuf[0] = 0x00;
 							switch(pSetupReqPak->wIndex)
 							{
@@ -471,58 +710,47 @@ void USB_DevTransProcess(void)
 										pEP0_DataBuf[0] = 0x01;
 									}
 									break;
-
 								case 0x03:
-									if((R8_UEP3_CTRL & (RB_UEP_R_TOG | MASK_UEP_R_RES)) == UEP_R_RES_STALL)
-									{
+									if((R8_UEP3_CTRL & (RB_UEP_R_TOG | MASK_UEP_R_RES)) == UEP_R_RES_STALL){
 										pEP0_DataBuf[0] = 0x01;
 									}
 									break;
-
 								case 0x82:
-									if((R8_UEP2_CTRL & (RB_UEP_T_TOG | MASK_UEP_T_RES)) == UEP_T_RES_STALL)
-									{
+									if((R8_UEP2_CTRL & (RB_UEP_T_TOG | MASK_UEP_T_RES)) == UEP_T_RES_STALL){
 										pEP0_DataBuf[0] = 0x01;
 									}
 									break;
-
 								case 0x02:
-									if((R8_UEP2_CTRL & (RB_UEP_R_TOG | MASK_UEP_R_RES)) == UEP_R_RES_STALL)
-									{
+									if((R8_UEP2_CTRL & (RB_UEP_R_TOG | MASK_UEP_R_RES)) == UEP_R_RES_STALL){
 										pEP0_DataBuf[0] = 0x01;
 									}
 									break;
-
 								case 0x81:
-									if((R8_UEP1_CTRL & (RB_UEP_T_TOG | MASK_UEP_T_RES)) == UEP_T_RES_STALL)
-									{
+									if((R8_UEP1_CTRL & (RB_UEP_T_TOG | MASK_UEP_T_RES)) == UEP_T_RES_STALL){
 										pEP0_DataBuf[0] = 0x01;
 									}
 									break;
-
 								case 0x01:
-									if((R8_UEP1_CTRL & (RB_UEP_R_TOG | MASK_UEP_R_RES)) == UEP_R_RES_STALL)
-									{
+									if((R8_UEP1_CTRL & (RB_UEP_R_TOG | MASK_UEP_R_RES)) == UEP_R_RES_STALL){
 										pEP0_DataBuf[0] = 0x01;
 									}
+									break;
+								default:
 									break;
 							}
 						}
 						else if((pSetupReqPak->bRequestType & USB_REQ_RECIP_MASK) == USB_REQ_RECIP_DEVICE)
 						{
 							pEP0_DataBuf[0] = 0x00;
-							if(USB_SleepStatus)
-							{
+							if(USB_SleepStatus){
 								pEP0_DataBuf[0] = 0x02;
 							}
-							else
-							{
+							else{
 								pEP0_DataBuf[0] = 0x00;
 							}
 						}
 						pEP0_DataBuf[1] = 0;
-						if(SetupReqLen >= 2)
-						{
+						if(SetupReqLen >= 2){
 							SetupReqLen = 2;
 						}
 						break;
@@ -532,22 +760,21 @@ void USB_DevTransProcess(void)
 						break;
 				}
 			}
-			if(errflag == 0xff) // ´íÎó»ò²»Ö§³Ö
+			if(errflag == 0xff) // é”™è¯¯æˆ–ä¸æ”¯æŒ
 			{
 				//                  SetupReqCode = 0xFF;
 				R8_UEP0_CTRL = RB_UEP_R_TOG | RB_UEP_T_TOG | UEP_R_RES_STALL | UEP_T_RES_STALL; // STALL
 			}
 			else
 			{
-				if(chtype & 0x80) // ÉÏ´«
+				if(chtype & 0x80) // ä¸Šä¼ 
 				{
-					len = (SetupReqLen > DevEP0SIZE) ? DevEP0SIZE : SetupReqLen;
+					len = (SetupReqLen > ENDP0_SIZE) ? ENDP0_SIZE : SetupReqLen;
 					SetupReqLen -= len;
 				}
-				else
-					len = 0; // ÏÂ´«
+				else len = 0; // ä¸‹ä¼ 
 				R8_UEP0_T_LEN = len;
-				R8_UEP0_CTRL = RB_UEP_R_TOG | RB_UEP_T_TOG | UEP_R_RES_ACK | UEP_T_RES_ACK; // Ä¬ÈÏÊı¾İ°üÊÇDATA1
+				R8_UEP0_CTRL = RB_UEP_R_TOG | RB_UEP_T_TOG | UEP_R_RES_ACK | UEP_T_RES_ACK; // é»˜è®¤æ•°æ®åŒ…æ˜¯DATA1
 			}
 
 			R8_USB_INT_FG = RB_UIF_TRANSFER;
@@ -564,14 +791,12 @@ void USB_DevTransProcess(void)
 	}
 	else if(intflag & RB_UIF_SUSPEND)
 	{
-		if(R8_USB_MIS_ST & RB_UMS_SUSPEND)
-		{
+		if(R8_USB_MIS_ST & RB_UMS_SUSPEND){ // æŒ‚èµ·
 			;
-		} // ¹ÒÆğ
-		else
-		{
+		} 
+		else{ // å”¤é†’
 			;
-		} // »½ĞÑ
+		} 
 		R8_USB_INT_FG = RB_UIF_SUSPEND;
 	}
 	else
@@ -583,7 +808,7 @@ void USB_DevTransProcess(void)
 /*********************************************************************
  * @fn      DevHIDMouseReport
  *
- * @brief   ÉÏ±¨Êó±êÊı¾İ
+ * @brief   ä¸ŠæŠ¥é¼ æ ‡æ•°æ®
  *
  * @return  none
  */
@@ -597,7 +822,7 @@ void USB_DevTransProcess(void)
 /*********************************************************************
  * @fn      DevHIDKeyReport
  *
- * @brief   ÉÏ±¨¼üÅÌÊı¾İ
+ * @brief   ä¸ŠæŠ¥é”®ç›˜æ•°æ®
  *
  * @return  none
  */
@@ -611,7 +836,7 @@ void USB_DevTransProcess(void)
 /*********************************************************************
  * @fn      DevWakeup
  *
- * @brief   Éè±¸Ä£Ê½»½ĞÑÖ÷»ú
+ * @brief   è®¾å¤‡æ¨¡å¼å”¤é†’ä¸»æœº
  *
  * @return  none
  */
@@ -627,31 +852,27 @@ void DevWakeup(void)
 /*********************************************************************
  * @fn      DebugInit
  *
- * @brief   µ÷ÊÔ³õÊ¼»¯
+ * @brief   è°ƒè¯•åˆå§‹åŒ–
  *
  * @return  none
  */
-void DebugInit(void)
-{
-	GPIOA_SetBits(GPIO_Pin_9);
-	GPIOA_ModeCfg(GPIO_Pin_8, GPIO_ModeIN_PU);
-	GPIOA_ModeCfg(GPIO_Pin_9, GPIO_ModeOut_PP_5mA);
-	UART1_DefInit();
-}
+// void DebugInit(void)
+// {
+// 	GPIOA_SetBits(GPIO_Pin_9);
+// 	GPIOA_ModeCfg(GPIO_Pin_8, GPIO_ModeIN_PU);
+// 	GPIOA_ModeCfg(GPIO_Pin_9, GPIO_ModeOut_PP_5mA);
+// 	UART1_DefInit();
+// }
 
 /*********************************************************************
  * @fn      USB_Init
  *
- * @brief   USB ³õÊ¼»¯
+ * @brief   USB åˆå§‹åŒ–
  *
  * @return  none
  */
 void USB_Init(void)
 {
-	// SetSysClock(CLK_SOURCE_PLL_60MHz);
-	// DebugInit();
-	// PRINT("start\n");
-
 	pEP0_RAM_Addr = EP0_Databuf;
 	pEP1_RAM_Addr = EP1_Databuf;
 	pEP2_RAM_Addr = EP2_Databuf;
@@ -664,13 +885,13 @@ void USB_Init(void)
 	// while(1)
 	// {
 	// 	mDelaymS(1000);
-	// 	//Êó±ê×ó¼ü
+	// 	//é¼ æ ‡å·¦é”®
 	// 	DevHIDMouseReport(0x01);
 	// 	mDelaymS(100);
 	// 	DevHIDMouseReport(0x00);
 	// 	mDelaymS(200);
 
-	// 	//¼üÅÌ°´¼ü¡°wch¡±
+	// 	//é”®ç›˜æŒ‰é”®â€œwchâ€
 	// 	mDelaymS(1000);
 	// 	DevHIDKeyReport(0x1A);
 	// 	mDelaymS(100);
@@ -689,12 +910,12 @@ void USB_Init(void)
 /*********************************************************************
  * @fn      DevEP1_OUT_Deal
  *
- * @brief   ¶Ëµã1Êı¾İ´¦Àí
+ * @brief   ç«¯ç‚¹1æ•°æ®å¤„ç†
  *
  * @return  none
  */
 void DevEP1_OUT_Deal(uint8_t l)
-{ /* ÓÃ»§¿É×Ô¶¨Òå */
+{ /* ç”¨æˆ·å¯è‡ªå®šä¹‰ */
 	uint8_t i;
 
 	for(i = 0; i < l; i++)
@@ -707,12 +928,12 @@ void DevEP1_OUT_Deal(uint8_t l)
 /*********************************************************************
  * @fn      DevEP2_OUT_Deal
  *
- * @brief   ¶Ëµã2Êı¾İ´¦Àí
+ * @brief   ç«¯ç‚¹2æ•°æ®å¤„ç†
  *
  * @return  none
  */
 void DevEP2_OUT_Deal(uint8_t l)
-{ /* ÓÃ»§¿É×Ô¶¨Òå */
+{ /* ç”¨æˆ·å¯è‡ªå®šä¹‰ */
 	uint8_t i;
 
 	for(i = 0; i < l; i++)
@@ -725,12 +946,12 @@ void DevEP2_OUT_Deal(uint8_t l)
 /*********************************************************************
  * @fn      DevEP3_OUT_Deal
  *
- * @brief   ¶Ëµã3Êı¾İ´¦Àí
+ * @brief   ç«¯ç‚¹3æ•°æ®å¤„ç†
  *
  * @return  none
  */
 void DevEP3_OUT_Deal(uint8_t l)
-{ /* ÓÃ»§¿É×Ô¶¨Òå */
+{ /* ç”¨æˆ·å¯è‡ªå®šä¹‰ */
 	uint8_t i;
 
 	for(i = 0; i < l; i++)
@@ -743,12 +964,12 @@ void DevEP3_OUT_Deal(uint8_t l)
 /*********************************************************************
  * @fn      DevEP4_OUT_Deal
  *
- * @brief   ¶Ëµã4Êı¾İ´¦Àí
+ * @brief   ç«¯ç‚¹4æ•°æ®å¤„ç†
  *
  * @return  none
  */
 void DevEP4_OUT_Deal(uint8_t l)
-{ /* ÓÃ»§¿É×Ô¶¨Òå */
+{ /* ç”¨æˆ·å¯è‡ªå®šä¹‰ */
 	uint8_t i;
 
 	for(i = 0; i < l; i++)
@@ -761,13 +982,13 @@ void DevEP4_OUT_Deal(uint8_t l)
 /*********************************************************************
  * @fn      USB_IRQHandler
  *
- * @brief   USBÖĞ¶Ïº¯Êı
+ * @brief   USBä¸­æ–­å‡½æ•°
  *
  * @return  none
  */
 __INTERRUPT
 __HIGH_CODE
-void USB_IRQHandler(void) /* USBÖĞ¶Ï·şÎñ³ÌĞò,Ê¹ÓÃ¼Ä´æÆ÷×é1 */
+void USB_IRQHandler(void) /* USBä¸­æ–­æœåŠ¡ç¨‹åº,ä½¿ç”¨å¯„å­˜å™¨ç»„1 */
 {
 	USB_DevTransProcess();
 }

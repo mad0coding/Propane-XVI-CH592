@@ -130,7 +130,7 @@ static const uint8_t devInfo11073Cert[] = {
 static uint8_t devInfoPnpIdProps = GATT_PROP_READ;
 static uint8_t devInfoPnpId[DEVINFO_PNP_ID_LEN] = {
     1,                                    // Vendor ID source (1=Bluetooth SIG)
-    LO_UINT16(VenderID), HI_UINT16(VenderID), // Vendor ID (WCH)
+    LO_UINT16(VendorID), HI_UINT16(VendorID), // Vendor ID (WCH)
     LO_UINT16(ProductID), HI_UINT16(ProductID), // Product ID (vendor-specific)
     LO_UINT16(0x0110), HI_UINT16(0x0110)  // Product version (JJ.M.N)
 };

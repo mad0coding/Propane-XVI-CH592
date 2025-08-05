@@ -94,18 +94,9 @@ static uint8_t hidEmuTaskId = INVALID_TASK_ID;
 static uint8_t scanRspData[] = {
 	0x0D,                           // length of this data
 	GAP_ADTYPE_LOCAL_NAME_COMPLETE, // AD Type = Complete local name
-	'H', // 广播的设备名称
-	'I',
-	'D',
-	'K',
-	'e',
-	'y',
-	'B',
-	'r',
-	'd',
-	'5',
-	'9',
-	'2',  // connection interval range
+	'P','r','o','p','a','n','e','-','X','5','9','2', // 广播的设备名称
+	
+	// connection interval range
 	0x05, // length of this data
 	GAP_ADTYPE_SLAVE_CONN_INTERVAL_RANGE,
 	LO_UINT16(DEFAULT_DESIRED_MIN_CONN_INTERVAL), // 100ms
@@ -142,7 +133,7 @@ static uint8_t advertData[] = {
 };
 
 // Device name attribute value
-static CONST uint8_t attDeviceName[GAP_DEVICE_NAME_LEN] = "HID-KeyBoard"; // 连接后的名称
+static CONST uint8_t attDeviceName[GAP_DEVICE_NAME_LEN] = "Propane-592"; // 连接后的名称
 
 // HID Dev configuration
 static hidDevCfg_t hidEmuCfg = {

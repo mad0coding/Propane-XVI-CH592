@@ -14,7 +14,7 @@
 #ifndef __CONFIG_H
 #define __CONFIG_H
 
-#define VenderID            0x1A86
+#define VendorID            0x1A86
 #define ProductID           0x5888
 
 #define	ID_CH592							0x92
