@@ -8,9 +8,6 @@
 
 #include "HidUSB.h"
 
-#include "CH59x_common.h"
-#include "CONFIG.h"
-
 
 // 设备描述符
 static const uint8_t MyDevDescr[] = { // 设备描述符
@@ -34,7 +31,7 @@ static const uint8_t MyDevDescr[] = { // 设备描述符
 	0x01//18. 第十八个字节 0x01 表示该设备支持的配置数目 (Number of Configurations)。
 };
 
-/*HID类报文描述符*/
+// HID类报文描述符
 static const uint8_t KeyRepDesc[/*285*/] = { // HID报文描述符
 	//键盘
 	0x05, 0x01,					//	USAGE_PAGE (Generic Desktop)
@@ -53,7 +50,7 @@ static const uint8_t KeyRepDesc[/*285*/] = { // HID报文描述符
 	0x75, 0x08,					//		REPORT_SIZE (8)
 	0x81, 0x03,					//		INPUT (Cnst,Var,Abs)
 	
-	0x95, 0x13,					//		REPORT_COUNT (19)按键数
+	0x95, 0x11,					//		REPORT_COUNT (17)按键数
 	0x75, 0x08,					//		REPORT_SIZE (8)
 	0x15, 0x00,					//		LOGICAL_MINIMUM (0)
 	0x25, 0x65,					//		LOGICAL_MAXIMUM (101)
@@ -268,29 +265,28 @@ uint8_t USB_FS_OSC_DESC[sizeof(MyCfgDescr)] = {
 };
 
 // 语言描述符
-const uint8_t MyLangDescr[] = {0x04, 0x03, 0x09, 0x04};
+static const uint8_t MyLangDescr[] = {0x04, 0x03, 0x09, 0x04};
 // 厂家信息
-const uint8_t MyManuInfo[] = {36,0x03,
+static const uint8_t MyManuInfo[] = {36,0x03,
 	'L',0,'i',0,'g',0,'h',0,'t',0,'&',0,'E',0,'l',0,'e',0,'c',0,'t',0,'r',0,'i',0,'c',0,'i',0,'t',0,'y',0
 };
 // 产品信息
-const uint8_t MyProdInfo[] = {24,0x03,'P',0,'r',0,'o',0,'p',0,'a',0,'n',0,'e',0,'-',0,'U',0,'S',0,'B',0};
+static const uint8_t MyProdInfo[] = {24,0x03,'P',0,'r',0,'o',0,'p',0,'a',0,'n',0,'e',0,'-',0,'U',0,'S',0,'B',0};
 
 // 序列号
-uint8_t MySrNumInfo[26] = {26,0x03,'P',0,'r',0,'o',0,'p',0,'a',0,'n',0,'e',0,'-',0,'-',0,'U',0,'S',0,'B',0}; // 序列号字符串 初始化时加载
+uint8_t MySrNumInfo[28] = {28,0x03,'0',0,'1',0,'2',0,'3',0,'4',0,'5',0,'6',0,'7',0,'8',0,'9',0,'A',0,'B',0,'0',0}; // 序列号字符串 初始化时加载
 
 /**********************************************************/
-uint8_t        DevConfig, Ready;
-uint8_t        SetupReqCode;
-uint16_t       SetupReqLen;
 const uint8_t *pDescr;
-uint8_t        Report_Value = 0x00;
-uint8_t        Idle_Value = 0x00;
-uint8_t        USB_SleepStatus = 0x00; /* USB睡眠状态 */
+uint16_t SetupReqLen;
+uint8_t SetupReqCode;
+uint8_t DevConfig, Ready;
+uint8_t Report_Value = 0x00;
+uint8_t Idle_Value = 0x00;
+uint8_t USB_SleepStatus = 0x00; // USB睡眠状态
+uint8_t USB_EpBusy[4]; // 端点上传忙标志
+uint8_t bitNUM = 0, bitCAPS = 0, bitSCROLL = 0; // 数字锁定 大写锁定 滚动锁定
 
-/*鼠标键盘数据*/
-// uint8_t HIDMouse[4] = {0x0, 0x0, 0x0, 0x0};
-// uint8_t HIDKey[8] = {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0};
 /******** 用户自定义分配端点RAM ****************************************/
 __attribute__((aligned(4))) uint8_t EP0_Databuf[64 + 64 + 64];	// ep0(64)+ep4_out(64)+ep4_in(64)
 __attribute__((aligned(4))) uint8_t EP1_Databuf[64 + 64];		// ep1_out(64)+ep1_in(64)
@@ -348,19 +344,18 @@ void USB_DevTransProcess(void)
 				case UIS_TOKEN_OUT:
 				{
 					len = R8_USB_RX_LEN;
-					if(SetupReqCode == 0x09)
-					{
-						PRINT("[%s] Num Lock\t", (pEP0_DataBuf[0] & (1<<0)) ? "*" : " ");
-						PRINT("[%s] Caps Lock\t", (pEP0_DataBuf[0] & (1<<1)) ? "*" : " ");
-						PRINT("[%s] Scroll Lock\n", (pEP0_DataBuf[0] & (1<<2)) ? "*" : " ");
-					}
+					// if(SetupReqCode == 0x09)
+					// {
+					// 	PRINT("[%s] Num Lock\t", (pEP0_DataBuf[0] & (1<<0)) ? "*" : " ");
+					// 	PRINT("[%s] Caps Lock\t", (pEP0_DataBuf[0] & (1<<1)) ? "*" : " ");
+					// 	PRINT("[%s] Scroll Lock\n", (pEP0_DataBuf[0] & (1<<2)) ? "*" : " ");
+					// }
 				}
 				break;
 
 				case UIS_TOKEN_OUT | 1:
 				{
-					if(R8_USB_INT_ST & RB_UIS_TOG_OK)
-					{ // 不同步的数据包将丢弃
+					if(R8_USB_INT_ST & RB_UIS_TOG_OK){ // 不同步的数据包将丢弃
 						R8_UEP1_CTRL ^= RB_UEP_R_TOG;
 						len = R8_USB_RX_LEN;
 						DevEP1_OUT_Deal(len);
@@ -369,14 +364,14 @@ void USB_DevTransProcess(void)
 				break;
 
 				case UIS_TOKEN_IN | 1:
+					USB_EpBusy[1] = 0;
 					R8_UEP1_CTRL ^= RB_UEP_T_TOG;
 					R8_UEP1_CTRL = (R8_UEP1_CTRL & ~MASK_UEP_T_RES) | UEP_T_RES_NAK;
 					break;
 
 				case UIS_TOKEN_OUT | 2:
 				{
-					if(R8_USB_INT_ST & RB_UIS_TOG_OK)
-					{ // 不同步的数据包将丢弃
+					if(R8_USB_INT_ST & RB_UIS_TOG_OK){ // 不同步的数据包将丢弃
 						R8_UEP2_CTRL ^= RB_UEP_R_TOG;
 						len = R8_USB_RX_LEN;
 						DevEP2_OUT_Deal(len);
@@ -385,14 +380,14 @@ void USB_DevTransProcess(void)
 				break;
 
 				case UIS_TOKEN_IN | 2:
+					USB_EpBusy[2] = 0;
 					R8_UEP2_CTRL ^= RB_UEP_T_TOG;
 					R8_UEP2_CTRL = (R8_UEP2_CTRL & ~MASK_UEP_T_RES) | UEP_T_RES_NAK;
 					break;
 
 				case UIS_TOKEN_OUT | 3:
 				{
-					if(R8_USB_INT_ST & RB_UIS_TOG_OK)
-					{ // 不同步的数据包将丢弃
+					if(R8_USB_INT_ST & RB_UIS_TOG_OK){ // 不同步的数据包将丢弃
 						R8_UEP3_CTRL ^= RB_UEP_R_TOG;
 						len = R8_USB_RX_LEN;
 						DevEP3_OUT_Deal(len);
@@ -401,14 +396,14 @@ void USB_DevTransProcess(void)
 				break;
 
 				case UIS_TOKEN_IN | 3:
+					USB_EpBusy[3] = 0;
 					R8_UEP3_CTRL ^= RB_UEP_T_TOG;
 					R8_UEP3_CTRL = (R8_UEP3_CTRL & ~MASK_UEP_T_RES) | UEP_T_RES_NAK;
 					break;
 
 				case UIS_TOKEN_OUT | 4:
 				{
-					if(R8_USB_INT_ST & RB_UIS_TOG_OK)
-					{
+					if(R8_USB_INT_ST & RB_UIS_TOG_OK){
 						R8_UEP4_CTRL ^= RB_UEP_R_TOG;
 						len = R8_USB_RX_LEN;
 						DevEP4_OUT_Deal(len);
@@ -417,6 +412,7 @@ void USB_DevTransProcess(void)
 				break;
 
 				case UIS_TOKEN_IN | 4:
+					// USB_EpBusy[4] = 0;
 					R8_UEP4_CTRL ^= RB_UEP_T_TOG;
 					R8_UEP4_CTRL = (R8_UEP4_CTRL & ~MASK_UEP_T_RES) | UEP_T_RES_NAK;
 					break;
@@ -806,34 +802,6 @@ void USB_DevTransProcess(void)
 }
 
 /*********************************************************************
- * @fn      DevHIDMouseReport
- *
- * @brief   上报鼠标数据
- *
- * @return  none
- */
-// void DevHIDMouseReport(uint8_t mouse)
-// {
-//     HIDMouse[0] = mouse;
-//     memcpy(pEP2_IN_DataBuf, HIDMouse, sizeof(HIDMouse));
-//     DevEP2_IN_Deal(sizeof(HIDMouse));
-// }
-
-/*********************************************************************
- * @fn      DevHIDKeyReport
- *
- * @brief   上报键盘数据
- *
- * @return  none
- */
-// void DevHIDKeyReport(uint8_t key)
-// {
-//     HIDKey[2] = key;
-//     memcpy(pEP1_IN_DataBuf, HIDKey, sizeof(HIDKey));
-//     DevEP1_IN_Deal(sizeof(HIDKey));
-// }
-
-/*********************************************************************
  * @fn      DevWakeup
  *
  * @brief   设备模式唤醒主机
@@ -849,28 +817,7 @@ void DevWakeup(void)
 	R16_PIN_ANALOG_IE |= RB_PIN_USB_DP_PU;
 }
 
-/*********************************************************************
- * @fn      DebugInit
- *
- * @brief   调试初始化
- *
- * @return  none
- */
-// void DebugInit(void)
-// {
-// 	GPIOA_SetBits(GPIO_Pin_9);
-// 	GPIOA_ModeCfg(GPIO_Pin_8, GPIO_ModeIN_PU);
-// 	GPIOA_ModeCfg(GPIO_Pin_9, GPIO_ModeOut_PP_5mA);
-// 	UART1_DefInit();
-// }
-
-/*********************************************************************
- * @fn      USB_Init
- *
- * @brief   USB 初始化
- *
- * @return  none
- */
+// USB 初始化
 void USB_Init(void)
 {
 	pEP0_RAM_Addr = EP0_Databuf;
@@ -881,54 +828,49 @@ void USB_Init(void)
 	USB_DeviceInit();
 
 	PFIC_EnableIRQ(USB_IRQn);
+}
 
-	// while(1)
-	// {
-	// 	mDelaymS(1000);
-	// 	//鼠标左键
-	// 	DevHIDMouseReport(0x01);
-	// 	mDelaymS(100);
-	// 	DevHIDMouseReport(0x00);
-	// 	mDelaymS(200);
+// 端点1数据发送
+void USB_EP1_Send(uint8_t *buf, uint8_t len)
+{
+	USB_EpBusy[1] = 1;
+	if(buf) memcpy(pEP1_IN_DataBuf, buf, len);
+	DevEP1_IN_Deal(len);
+}
 
-	// 	//键盘按键“wch”
-	// 	mDelaymS(1000);
-	// 	DevHIDKeyReport(0x1A);
-	// 	mDelaymS(100);
-	// 	DevHIDKeyReport(0x00);
-	// 	mDelaymS(200);
-	// 	DevHIDKeyReport(0x06);
-	// 	mDelaymS(100);
-	// 	DevHIDKeyReport(0x00);
-	// 	mDelaymS(200);
-	// 	DevHIDKeyReport(0x0B);
-	// 	mDelaymS(100);
-	// 	DevHIDKeyReport(0x00);
-	// }
+// 端点2数据发送
+void USB_EP2_Send(uint8_t *buf, uint8_t len)
+{
+	USB_EpBusy[2] = 1;
+	if(buf) memcpy(pEP2_IN_DataBuf, buf, len);
+	DevEP2_IN_Deal(len);
 }
 
 /*********************************************************************
  * @fn      DevEP1_OUT_Deal
  *
- * @brief   端点1数据处理
+ * @brief   端点1数据处理 键盘LED
  *
  * @return  none
  */
 void DevEP1_OUT_Deal(uint8_t l)
-{ /* 用户可自定义 */
-	uint8_t i;
-
-	for(i = 0; i < l; i++)
-	{
-		pEP1_IN_DataBuf[i] = ~pEP1_OUT_DataBuf[i];
+{
+	if(l && l <= 2){ // 1~2字节数据就是LED控制
+		l = pEP1_OUT_DataBuf[l - 1]; // 借用len暂存LED字节
+		bitNUM = !!(l & 0x01); // 数字锁定
+		bitCAPS = !!(l & 0x02); // 大写锁定
+		bitSCROLL = !!(l & 0x04); // 滚动锁定
+		PRINT("UsbLed:%02X\n", l);
+		//bitNUM 0x0101 0x0100
+		//bitCAPS 0x0102 0x0100
+		//bitSCROLL 0x0104 0x0100
 	}
-	DevEP1_IN_Deal(l);
 }
 
 /*********************************************************************
  * @fn      DevEP2_OUT_Deal
  *
- * @brief   端点2数据处理
+ * @brief   端点2数据处理 自定义HID命令
  *
  * @return  none
  */
@@ -938,7 +880,7 @@ void DevEP2_OUT_Deal(uint8_t l)
 
 	for(i = 0; i < l; i++)
 	{
-		pEP2_IN_DataBuf[i] = ~pEP2_OUT_DataBuf[i];
+		pEP2_IN_DataBuf[i] = ~pEP2_OUT_DataBuf[i]; // 取反环回
 	}
 	DevEP2_IN_Deal(l);
 }
@@ -946,7 +888,7 @@ void DevEP2_OUT_Deal(uint8_t l)
 /*********************************************************************
  * @fn      DevEP3_OUT_Deal
  *
- * @brief   端点3数据处理
+ * @brief   端点3数据处理 自定义RGB数据
  *
  * @return  none
  */
@@ -956,7 +898,7 @@ void DevEP3_OUT_Deal(uint8_t l)
 
 	for(i = 0; i < l; i++)
 	{
-		pEP3_IN_DataBuf[i] = ~pEP3_OUT_DataBuf[i];
+		pEP3_IN_DataBuf[i] = ~pEP3_OUT_DataBuf[i]; // 取反环回
 	}
 	DevEP3_IN_Deal(l);
 }
@@ -974,7 +916,7 @@ void DevEP4_OUT_Deal(uint8_t l)
 
 	for(i = 0; i < l; i++)
 	{
-		pEP4_IN_DataBuf[i] = ~pEP4_OUT_DataBuf[i];
+		pEP4_IN_DataBuf[i] = ~pEP4_OUT_DataBuf[i]; // 取反环回
 	}
 	DevEP4_IN_Deal(l);
 }

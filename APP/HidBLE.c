@@ -306,6 +306,7 @@ uint16_t HidEmu_ProcessEvent(uint8_t task_id, uint16_t events)
 			hidEmuSendKbdReport(send_char);
 			send_char++;
 			if(send_char >= 29) send_char = 4;
+			while(*(volatile uint8_t*)&USB_EpBusy[1]);
 			hidEmuSendKbdReport(0x00);
 		}
 		tmos_start_task(hidEmuTaskId, START_REPORT_EVT, 2000);
@@ -356,7 +357,7 @@ uint8_t Dial_data[3] = {5,0,0};//编号5,功能键+dial_L,dial_H
  *
  * @return  none
  */
-static void hidEmuSendKbdReport(uint8_t keycode)
+static void hidEmuSendKbdReport(uint8_t keycode) // 发送测试函数
 {
 	// uint8_t buf0[HID_KEYBOARD_IN_RPT_LEN];
 	// memset(buf0, 0, sizeof(buf0));
@@ -370,8 +371,8 @@ static void hidEmuSendKbdReport(uint8_t keycode)
 	Vol_data[1] = (!!keycode) << 2; // Mute
 	Dial_data[1] = !!keycode; // Dial Click
 
-	uint8_t ret = HidDev_Report(HID_RPT_ID_KEY_IN, HID_REPORT_TYPE_INPUT,
-								HID_KEYBOARD_IN_RPT_LEN, KeyBrd_data);
+	// uint8_t ret = HidDev_Report(HID_RPT_ID_KEY_IN, HID_REPORT_TYPE_INPUT,
+	// 							sizeof(KeyBrd_data), KeyBrd_data);
 	// uint8_t ret = HidDev_Report(HID_RPT_ID_KEY_IN, HID_REPORT_TYPE_INPUT,
 	// 							sizeof(Mouse_data), Mouse_data);
 	// uint8_t ret = HidDev_Report(HID_RPT_ID_KEY_IN, HID_REPORT_TYPE_INPUT,
@@ -380,7 +381,12 @@ static void hidEmuSendKbdReport(uint8_t keycode)
 	// 							sizeof(Vol_data), Vol_data);
 	// uint8_t ret = HidDev_Report(HID_RPT_ID_KEY_IN, HID_REPORT_TYPE_INPUT,
 	// 							sizeof(Dial_data), Dial_data);
-PRINT("hidEmuSendKbdReport:0x%02X\n", ret);
+// PRINT("hidEmuSendKbdReport:0x%02X\n", ret);
+	// USB_EP1_Send(KeyBrd_data, sizeof(KeyBrd_data));
+	// USB_EP1_Send(Mouse_data, sizeof(Mouse_data));
+	// USB_EP1_Send(Point_data, sizeof(Point_data));
+	// USB_EP1_Send(Vol_data, sizeof(Vol_data));
+	// USB_EP1_Send(Dial_data, sizeof(Dial_data));
 }
 
 /*********************************************************************
