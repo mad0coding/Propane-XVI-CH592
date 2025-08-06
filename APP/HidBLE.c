@@ -369,7 +369,7 @@ static void hidEmuSendKbdReport(uint8_t keycode) // 发送测试函数
 	Mouse_data[1] = !!keycode; // Left Click
 	// Point_data[] = 0;
 	Vol_data[1] = (!!keycode) << 2; // Mute
-	Dial_data[1] = !!keycode; // Dial Click
+	Dial_data[1] = (!!keycode) << 0; // Dial Click
 
 	// uint8_t ret = HidDev_Report(HID_RPT_ID_KEY_IN, HID_REPORT_TYPE_INPUT,
 	// 							sizeof(KeyBrd_data), KeyBrd_data);

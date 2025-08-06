@@ -256,14 +256,6 @@ static const uint8_t MyCfgDescr[] = {//配置描述符
 	0x07,0x05,RGB_HID_EPOUT_ADDR,0x03,ENDP3_OUT_SIZE,0x00,RGB_HID_FS_BINTERVAL,	// 端点描述符,OUT端点3
 };
 
-/* USB速度匹配描述符 */
-const uint8_t My_QueDescr[] = {0x0A, 0x06, 0x00, 0x02, 0xFF, 0x00, 0xFF, 0x40, 0x01, 0x00};
-
-/* USB全速模式,其他速度配置描述符 */
-uint8_t USB_FS_OSC_DESC[sizeof(MyCfgDescr)] = {
-	0x09, 0x07, /* 其他部分通过程序复制 */
-};
-
 // 语言描述符
 static const uint8_t MyLangDescr[] = {0x04, 0x03, 0x09, 0x04};
 // 厂家信息
@@ -562,17 +554,6 @@ void USB_DevTransProcess(void)
 								}
 							}
 							break;
-
-							case 0x06:
-								pDescr = (uint8_t *)(&My_QueDescr[0]);
-								len = sizeof(My_QueDescr);
-								break;
-
-							case 0x07:
-								memcpy(&USB_FS_OSC_DESC[2], &MyCfgDescr[2], sizeof(MyCfgDescr) - 2);
-								pDescr = (uint8_t *)(&USB_FS_OSC_DESC[0]);
-								len = sizeof(USB_FS_OSC_DESC);
-								break;
 
 							default:
 								errflag = 0xff;

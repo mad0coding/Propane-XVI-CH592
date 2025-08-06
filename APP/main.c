@@ -17,6 +17,8 @@
  */
 __attribute__((aligned(4))) uint32_t MEM_BUF[BLE_MEMHEAP_SIZE / 4];
 
+__attribute__((aligned(4))) uint8_t FlashBuf[4096+512];
+
 #if(defined(BLE_MAC)) && (BLE_MAC == TRUE)
 const uint8_t MacAddr[6] = {0x84, 0xC2, 0xE4, 0x03, 0x02, 0x02};
 #endif
@@ -77,6 +79,7 @@ int main(void)
 	//trigB = 7;
 	// UART1_INTCfg(ENABLE, RB_IER_RECV_RDY | RB_IER_LINE_STAT);
 	// PFIC_EnableIRQ(UART1_IRQn);
+	FlashBuf[0] = 0; // 测试代码!!!
 #endif
     PRINT("%s\n", VER_LIB);
     CH59x_BLEInit();
