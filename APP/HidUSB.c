@@ -269,21 +269,21 @@ static const uint8_t MyProdInfo[] = {24,0x03,'P',0,'r',0,'o',0,'p',0,'a',0,'n',0
 uint8_t MySrNumInfo[28] = {28,0x03,'0',0,'1',0,'2',0,'3',0,'4',0,'5',0,'6',0,'7',0,'8',0,'9',0,'A',0,'B',0,'0',0}; // 序列号字符串 初始化时加载
 
 /**********************************************************/
-const uint8_t *pDescr;
-uint16_t SetupReqLen;
-uint8_t SetupReqCode;
-uint8_t DevConfig, Ready;
-uint8_t Report_Value = 0x00;
-uint8_t Idle_Value = 0x00;
-uint8_t USB_SleepStatus = 0x00; // USB睡眠状态
+static const uint8_t *pDescr;
+static uint16_t SetupReqLen;
+static uint8_t SetupReqCode;
+static uint8_t DevConfig, Ready;
+static uint8_t Report_Value = 0x00;
+static uint8_t Idle_Value = 0x00;
+static uint8_t USB_SleepStatus = 0x00; // USB睡眠状态
 uint8_t USB_EpBusy[4]; // 端点上传忙标志
 uint8_t bitNUM = 0, bitCAPS = 0, bitSCROLL = 0; // 数字锁定 大写锁定 滚动锁定
 
 /******** 用户自定义分配端点RAM ****************************************/
-__attribute__((aligned(4))) uint8_t EP0_Databuf[64 + 64 + 64];	// ep0(64)+ep4_out(64)+ep4_in(64)
-__attribute__((aligned(4))) uint8_t EP1_Databuf[64 + 64];		// ep1_out(64)+ep1_in(64)
-__attribute__((aligned(4))) uint8_t EP2_Databuf[64 + 64];		// ep2_out(64)+ep2_in(64)
-__attribute__((aligned(4))) uint8_t EP3_Databuf[64 + 64];		// ep3_out(64)+ep3_in(64)
+__attribute__((aligned(4))) static uint8_t EP0_Databuf[64 + 64 + 64];	// ep0(64)+ep4_out(64)+ep4_in(64)
+__attribute__((aligned(4))) static uint8_t EP1_Databuf[64 + 64];		// ep1_out(64)+ep1_in(64)
+__attribute__((aligned(4))) static uint8_t EP2_Databuf[64 + 64];		// ep2_out(64)+ep2_in(64)
+__attribute__((aligned(4))) static uint8_t EP3_Databuf[64 + 64];		// ep3_out(64)+ep3_in(64)
 
 /*********************************************************************
  * @fn      USB_DevTransProcess
@@ -769,15 +769,22 @@ void USB_DevTransProcess(void)
 	else if(intflag & RB_UIF_SUSPEND)
 	{
 		if(R8_USB_MIS_ST & RB_UMS_SUSPEND){ // 挂起
-			;
-		} 
+			PRINT("SUS\n", intflag);
+		}
 		else{ // 唤醒
-			;
-		} 
+			PRINT("SUW\n", intflag);
+		}
 		R8_USB_INT_FG = RB_UIF_SUSPEND;
+	}
+	else if(intflag & RB_UIF_HST_SOF){
+		static uint32_t cnt = 0;
+		cnt++;
+		if(cnt%10 == 0) PRINT("SOF\n", intflag);
+		R8_USB_INT_FG = RB_UIF_HST_SOF;
 	}
 	else
 	{
+		// PRINT("e%02X\n", intflag);
 		R8_USB_INT_FG = intflag;
 	}
 }
@@ -807,6 +814,7 @@ void USB_Init(void)
 	pEP3_RAM_Addr = EP3_Databuf;
 
 	USB_DeviceInit();
+	// R8_USB_INT_EN |= RB_UIE_HST_SOF;
 
 	PFIC_EnableIRQ(USB_IRQn);
 }

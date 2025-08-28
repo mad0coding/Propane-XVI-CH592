@@ -1,4 +1,6 @@
 eclipse.preferences.version=1
 encoding//APP/HidUSB.h=UTF-8
+encoding//APP/main.c=UTF-8
 encoding//Profile/hiddev.c=UTF-8
+encoding//StdPeriphDriver/inc/CH59x_clk.h=UTF-8
 encoding//StdPeriphDriver/inc/CH59x_usbdev.h=UTF-8

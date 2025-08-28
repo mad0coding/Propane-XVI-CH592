@@ -14,11 +14,11 @@
 #ifndef __CONFIG_H
 #define __CONFIG_H
 
-#define VendorID            0x1A86
-#define ProductID           0x5888
+#define VendorID			0x1A86 // VID
+#define ProductID			0x5888 // PID
 
-#define	ID_CH592            0x92
-#define CHIP_ID             ID_CH592
+#define	ID_CH592			0x92
+#define CHIP_ID				ID_CH592
 
 #ifdef CH59xBLE_ROM
 #include "CH59xBLE_ROM.h"

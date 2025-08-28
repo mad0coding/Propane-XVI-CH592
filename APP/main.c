@@ -50,15 +50,15 @@ void Main_Circulation()
  */
 int main(void)
 {
-#if(defined(DCDC_ENABLE)) && (DCDC_ENABLE == TRUE)
+#if (defined(DCDC_ENABLE)) && (DCDC_ENABLE == TRUE)
     PWR_DCDCCfg(ENABLE);
 #endif
     SetSysClock(CLK_SOURCE_PLL_60MHz);
-#if(defined(HAL_SLEEP)) && (HAL_SLEEP == TRUE)
+#if (defined(HAL_SLEEP)) && (HAL_SLEEP == TRUE)
     GPIOA_ModeCfg(GPIO_Pin_All, GPIO_ModeIN_PU);
     GPIOB_ModeCfg(GPIO_Pin_All, GPIO_ModeIN_PU);
 #endif
-#if 1//#ifdef DEBUG
+#if (defined(DEBUG)) || 1
     // GPIOA_SetBits(bTXD1);
     // GPIOA_ModeCfg(bTXD1, GPIO_ModeOut_PP_5mA);
     // UART1_DefInit();
@@ -88,6 +88,8 @@ int main(void)
     HidDev_Init();
     HidEmu_Init();
 	USB_Init();
+	// uint8_t s = FLASH_ROM_ERASE(4096*0, 4096*1);
+    // PRINT("FLASH_ROM_ERASE=%02x\n", s);while(1);
     Main_Circulation();
 }
 
