@@ -266,7 +266,7 @@ static const uint8_t MyManuInfo[] = {36,0x03,
 static const uint8_t MyProdInfo[] = {24,0x03,'P',0,'r',0,'o',0,'p',0,'a',0,'n',0,'e',0,'-',0,'U',0,'S',0,'B',0};
 
 // 序列号
-uint8_t MySrNumInfo[28] = {28,0x03,'0',0,'1',0,'2',0,'3',0,'4',0,'5',0,'6',0,'7',0,'8',0,'9',0,'A',0,'B',0,'0',0}; // 序列号字符串 初始化时加载
+uint8_t MySrNumInfo[28] = {28,0x03,'U',0,}; // 序列号字符串 初始化时加载
 
 /**********************************************************/
 static const uint8_t *pDescr;
@@ -808,6 +808,17 @@ void DevWakeup(void)
 // USB 初始化
 void USB_Init(void)
 {
+	// 序列号初始化
+	uint8_t MacAddr[6];
+    GetMACAddress(MacAddr);
+	for(uint8_t i = 0; i < 12; i++){ // MAC转序列号
+		// PRINT("%02X %02X,", MacAddr[i/2], (MacAddr[5 - i/2] >> (i%2 ? 0 : 4)) & 0x0F);
+		sprintf(MySrNumInfo + 4 + i*2, "%01X", (MacAddr[5 - i/2] >> (i%2 ? 0 : 4)) & 0x0F);
+		MySrNumInfo[4 + i*2 + 1] = 0;
+	}
+	
+
+	// 硬件初始化
 	pEP0_RAM_Addr = EP0_Databuf;
 	pEP1_RAM_Addr = EP1_Databuf;
 	pEP2_RAM_Addr = EP2_Databuf;
