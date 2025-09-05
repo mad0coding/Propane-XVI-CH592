@@ -263,7 +263,7 @@ static const uint8_t MyManuInfo[] = {36,0x03,
 	'L',0,'i',0,'g',0,'h',0,'t',0,'&',0,'E',0,'l',0,'e',0,'c',0,'t',0,'r',0,'i',0,'c',0,'i',0,'t',0,'y',0
 };
 // 产品信息
-static const uint8_t MyProdInfo[] = {24,0x03,'P',0,'r',0,'o',0,'p',0,'a',0,'n',0,'e',0,'-',0,'U',0,'S',0,'B',0};
+static const uint8_t MyProdInfo[] = {24,0x03,'P',0,'r',0,'o',0,'p',0,'a',0,'n',0,'e',0,'P',0,'L',0,'U',0,'G',0};
 
 // 序列号
 uint8_t MySrNumInfo[28] = {28,0x03,'U',0,}; // 序列号字符串 初始化时加载

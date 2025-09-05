@@ -96,7 +96,7 @@ static uint8_t devInfoSystemId[DEVINFO_SYSTEM_ID_LEN] = {0, 0, 0, 0, 0, 0, 0, 0}
 
 // Model Number String characteristic
 static uint8_t       devInfoModelNumberProps = GATT_PROP_READ;
-static const uint8_t devInfoModelNumber[] = "Propane-XVI"; // 产品字符串
+static const uint8_t devInfoModelNumber[] = "PropanePLUG"; // 产品字符串
 
 // Serial Number String characteristic
 static uint8_t       devInfoSerialNumberProps = GATT_PROP_READ;
