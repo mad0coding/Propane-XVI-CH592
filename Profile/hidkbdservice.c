@@ -103,7 +103,7 @@ static const uint8_t hidReportMap[] = {
 	0x75, 0x08,					//		REPORT_SIZE (8)
 	0x81, 0x03,					//		INPUT (Cnst,Var,Abs)
 
-	0x95, 0x11,					//		REPORT_COUNT (17)按键数
+	0x95, 0x10,					//		REPORT_COUNT (16)按键数
 	0x75, 0x08,					//		REPORT_SIZE (8)
 	0x15, 0x00,					//		LOGICAL_MINIMUM (0)
 	0x25, 0x65,					//		LOGICAL_MAXIMUM (101)
@@ -253,13 +253,13 @@ static const uint8_t hidReportMap[] = {
 	0x15, 0x00,					//		Logical min ( 0H )
 	0x26, 0xff, 0x00,			//		Logical max ( FFH )
 	0x75, 0x08,					//		Report size ( 08H )
-	0x95, 0x10,					//		Report count ( 16 )
+	0x95, 0x13,					//		Report count ( 19 )
 	0x81, 0x06,					//		Input ( Data, Relative, Wrap )
 	0x09, 0x02,					//		Local usage 2
 	0x15, 0x00,					//		Logical min ( 0H )
 	0x26, 0xff, 0x00,			//		Logical max ( FFH )
 	0x75, 0x08,					//		Report size ( 08H )
-	0x95, 0x10,					//		Report count ( 16 )
+	0x95, 0x13,					//		Report count ( 19 )
 	0x91, 0x06,					//		Output ( Data, Relative, Wrap )
 	0xc0,						//	END_COLLECTION
 };

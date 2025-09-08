@@ -50,7 +50,7 @@ static const uint8_t KeyRepDesc[/*285*/] = { // HID报文描述符
 	0x75, 0x08,					//		REPORT_SIZE (8)
 	0x81, 0x03,					//		INPUT (Cnst,Var,Abs)
 	
-	0x95, 0x11,					//		REPORT_COUNT (17)按键数
+	0x95, 0x10,					//		REPORT_COUNT (16)按键数
 	0x75, 0x08,					//		REPORT_SIZE (8)
 	0x15, 0x00,					//		LOGICAL_MINIMUM (0)
 	0x25, 0x65,					//		LOGICAL_MAXIMUM (101)

@@ -20,7 +20,7 @@
  * MACROS
  */
 // HID keyboard input report length
-#define HID_KEYBOARD_IN_RPT_LEN              22-2//8
+#define HID_KEYBOARD_IN_RPT_LEN              19//8
 
 // HID LED output report length
 // #define HID_LED_OUT_RPT_LEN                  1
