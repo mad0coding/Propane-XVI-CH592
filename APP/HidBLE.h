@@ -30,6 +30,10 @@ extern "C" {
 /*********************************************************************
  * MACROS
  */
+// HID keyboard input report length
+#define HID_KEYBOARD_IN_RPT_LEN              19//8
+
+
 #define KEY_STATE			(!GPIOB_ReadPortPin(bRXD0))
 #define LED_INV				GPIOA_InverseBits(bTXD1)
 #define LED_ON				GPIOA_SetBits(bTXD1)

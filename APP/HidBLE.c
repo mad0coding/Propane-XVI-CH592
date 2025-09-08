@@ -22,8 +22,6 @@
 // HID keyboard input report length
 #define HID_KEYBOARD_IN_RPT_LEN              19//8
 
-// HID LED output report length
-// #define HID_LED_OUT_RPT_LEN                  1
 
 /*********************************************************************
  * CONSTANTS
@@ -527,9 +525,16 @@ PRINT("hidEmuRptCB:%d,0x%04X,%d,%d\n", type, uuid, oper, *pLen);
 					// for(uint16_t i = 0; i < *pLen; i++) PRINT(" %02X", pData[i]);
 					// PRINT(".\n");
 
-					uint8_t ret = HidDev_Report(HID_RPT_ID_KEY_IN, HID_REPORT_TYPE_INPUT,
-												*pLen, pData); // 环回
-					PRINT("BackFeature:0x%02X\n", ret);
+					// uint8_t ret = HidDev_Report(HID_RPT_ID_KEY_IN, HID_REPORT_TYPE_INPUT,
+					// 							*pLen, pData); // 环回
+					// PRINT("BackFeature:0x%02X\n", ret);
+#define HID_BUF_RX	(pData + 1) // 不含ReportID的数据
+					if(HID_BUF_RX[0] == 0x55 && HID_BUF_RX[1] == 0xE1){ // 帧头 类型
+						uint8_t buf[HID_KEYBOARD_IN_RPT_LEN] = {1, HID_BUF_RX[2], 0};
+						memcpy(buf + 3, HID_BUF_RX + 3, sizeof(buf) - 3);
+						USB_EP1_Send(buf, sizeof(buf));
+					}
+#undef HID_BUF_RX
 				}
 			}
 		}

@@ -19,6 +19,10 @@ extern "C" {
 #include "CH59x_common.h"
 #include "CONFIG.h"
 
+#include "HidBLE.h"
+#include "hidkbdservice.h"
+#include "hiddev.h"
+
 /*********************************************************************
  * CONSTANTS
  */

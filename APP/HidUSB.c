@@ -878,11 +878,18 @@ void DevEP2_OUT_Deal(uint8_t l)
 { /* 用户可自定义 */
 	uint8_t i;
 
-	for(i = 0; i < l; i++)
-	{
-		pEP2_IN_DataBuf[i] = ~pEP2_OUT_DataBuf[i]; // 取反环回
+	// for(i = 0; i < l; i++)
+	// {
+	// 	pEP2_IN_DataBuf[i] = ~pEP2_OUT_DataBuf[i]; // 取反环回
+	// }
+	// DevEP2_IN_Deal(l);
+#define HID_BUF_RX	pEP2_OUT_DataBuf // 不含ReportID的数据
+	if(HID_BUF_RX[0] == 0x55 && HID_BUF_RX[1] == 0xE1){ // 帧头 类型
+		uint8_t buf[HID_KEYBOARD_IN_RPT_LEN] = {1, HID_BUF_RX[2], 0};
+		memcpy(buf + 3, HID_BUF_RX + 3, sizeof(buf) - 3);
+		uint8_t ret = HidDev_Report(HID_RPT_ID_KEY_IN, HID_REPORT_TYPE_INPUT, sizeof(buf), buf);
 	}
-	DevEP2_IN_Deal(l);
+#undef HID_BUF_RX
 }
 
 /*********************************************************************
