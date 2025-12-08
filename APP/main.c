@@ -11,6 +11,7 @@
 #include "hiddev.h"
 #include "HidBLE.h"
 #include "HidUSB.h"
+#include "BasicIO.h"
 
 /*********************************************************************
  * GLOBAL TYPEDEFS
@@ -37,6 +38,27 @@ void Main_Circulation()
 	while(1)
 	{
 		TMOS_SystemProcess();
+		// 测试代码!!!
+		// if(GET_KE1){
+		// 	BUZZ_CYCLE = 65000;
+		// 	BUZZ_PWM = 600;
+		// }
+		// else if(GET_KE2){
+		// 	BUZZ_CYCLE = 6500*3;
+		// 	BUZZ_PWM = 600;
+		// }
+		// else if(GET_KA){
+		// 	BUZZ_CYCLE = 6500;
+		// 	BUZZ_PWM = 600;
+		// }
+		// else BUZZ_PWM = 0;
+		KeyRead();
+		// DelayMs(1);
+		// PRINT("%s\n", VER_LIB);
+		// BASIC_GATE_ON;
+		// DelayMs(1);
+		// BASIC_GATE_OFF;
+		// DelayMs(1);
 	}
 }
 
@@ -58,27 +80,40 @@ int main(void)
 	GPIOB_ModeCfg(GPIO_Pin_All, GPIO_ModeIN_PU);
 #endif
 #if (defined(DEBUG)) || 1
+	// GPIOA_SetBits(bTXD1); // PA9
+	// GPIOA_ModeCfg(bTXD1, GPIO_ModeOut_PP_5mA);
 	UART1_BaudRateCfg(115200);
 	R8_UART1_DIV = 1;
 	R8_UART1_FCR = (2 << 6) | RB_FCR_TX_FIFO_CLR | RB_FCR_RX_FIFO_CLR | RB_FCR_FIFO_EN; // FIFO打开
 	R8_UART1_LCR = RB_LCR_WORD_SZ; // 8bit数据
 	// R8_UART1_IER = RB_IER_TXD_EN; // 使能输出
-	// GPIOA_ModeCfg(bTXD1, GPIO_ModeOut_PP_5mA); // PA9
 #endif
 
 	PWMX_CLKCfg(7); // 预分频 Fbase = Fsys/7
-	PWMX_16bit_CycleCfg(6500-1); // 16位数据宽度 Ncyc = RB_PWM_CYC_VALUE + 1
+	PWMX_16bit_CycleCfg(65000-1); // 16位数据宽度 Ncyc = RB_PWM_CYC_VALUE + 1
 	PWMX_16bit_ACTOUT(CH_PWM9, 600*0, High_Level, ENABLE); // PWM9 - 50%占空比
 	GPIOB_ModeCfg(GPIO_Pin_7, GPIO_ModeOut_PP_20mA); // BUZZ
+	BUZZ_CYCLE = 65000;
+	BUZZ_PWM = 600*0;
 
-	GPIOB_ModeCfg(GPIO_Pin_6, GPIO_ModeOut_PP_5mA);		// X1
-	GPIOB_ModeCfg(GPIO_Pin_0, GPIO_ModeOut_PP_5mA);		// X2
-	GPIOB_ModeCfg(GPIO_Pin_15, GPIO_ModeOut_PP_5mA);	// X3
-	GPIOB_ModeCfg(GPIO_Pin_14, GPIO_ModeOut_PP_5mA);	// X4
-	GPIOA_ModeCfg(GPIO_Pin_6, GPIO_ModeIN_PD);	// Y1
-	GPIOA_ModeCfg(GPIO_Pin_7, GPIO_ModeIN_PD);	// Y2
-	GPIOA_ModeCfg(GPIO_Pin_8, GPIO_ModeIN_PD);	// Y3
-	GPIOA_ModeCfg(GPIO_Pin_9, GPIO_ModeIN_PD);	// Y4
+	// GPIOB_ModeCfg(GPIO_Pin_6, GPIO_ModeOut_PP_5mA);		// X1
+	// GPIOB_ModeCfg(GPIO_Pin_0, GPIO_ModeOut_PP_5mA);		// X2
+	// GPIOB_ModeCfg(GPIO_Pin_15, GPIO_ModeOut_PP_5mA);	// X3
+	// GPIOB_ModeCfg(GPIO_Pin_14, GPIO_ModeOut_PP_5mA);	// X4
+	// GPIOA_ModeCfg(GPIO_Pin_6, GPIO_ModeIN_PD);	// Y1
+	// GPIOA_ModeCfg(GPIO_Pin_7, GPIO_ModeIN_PD);	// Y2
+	// GPIOA_ModeCfg(GPIO_Pin_8, GPIO_ModeIN_PD);	// Y3
+	// GPIOA_ModeCfg(GPIO_Pin_9, GPIO_ModeIN_PD);	// Y4
+
+	GPIOB_ModeCfg(GPIO_Pin_6, GPIO_ModeIN_PU);	// X1
+	GPIOB_ModeCfg(GPIO_Pin_0, GPIO_ModeIN_PU);	// X2
+	GPIOB_ModeCfg(GPIO_Pin_15, GPIO_ModeIN_PU);	// X3
+	GPIOB_ModeCfg(GPIO_Pin_14, GPIO_ModeIN_PU);	// X4
+	GPIOA_ModeCfg(GPIO_Pin_6, GPIO_ModeOut_PP_5mA);	// Y1
+	GPIOA_ModeCfg(GPIO_Pin_7, GPIO_ModeOut_PP_5mA);	// Y2
+	GPIOA_ModeCfg(GPIO_Pin_8, GPIO_ModeOut_PP_5mA);	// Y3
+	GPIOA_ModeCfg(GPIO_Pin_9, GPIO_ModeOut_PP_5mA);	// Y4
+	Y_HIGH_ALL; // 全部行拉高
 
 	GPIOB_ModeCfg(GPIO_Pin_22, GPIO_ModeIN_PU);	// KE1
 	GPIOB_ModeCfg(GPIO_Pin_23, GPIO_ModeIN_PU);	// KEC1A
@@ -104,8 +139,9 @@ int main(void)
 	// 	DelayMs(500);
 	// 	GPIOB_ResetBits(GPIO_Pin_22);
 	// }
+
 	PRINT("%s\n", VER_LIB);
-	if(1){
+	if(1*0){
 		CH59x_BLEInit();
 		HAL_Init();
 		GAPRole_PeripheralInit();
