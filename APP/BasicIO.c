@@ -76,6 +76,42 @@ static uint8_t fltCount[ALK_BUTTON_NUM];	// 按键滤波计数
 // 	else rkValue[1] = ((ALK_S16)rkValue[1] - (ALK_S16)ANA_MID(1)) * 4096L / ANA_UP(1);
 // }
 
+uint8_t EC1old = 0, EC2old = 0; // 0~3分别为A↓B0,A↓B1,A↑B0,A↑B1
+uint8_t EC1val = 0, EC2val = 0; // 计数值
+uint8_t EC1freq = 0, EC2freq = 0; // 倍频设置
+__INTERRUPT
+__HIGH_CODE
+void GPIOB_IRQHandler(void){ // PB中断 用于处理EC1
+	R16_PB_INT_IF = 0xFFFF; // 清除PB全部中断
+	TOG_EC1; // 反转中断极性
+	register uint8_t ECA = GET_EC1A, ECB = GET_EC1B; // 读引脚
+	if(EC1freq){	// 若启用倍频
+		if(ECA && ECB || !ECA && !ECB) EC1val++; // 逆时针(只针对开发使用的编码器 下同)
+		else						   EC1val--; // 顺时针
+	}else{			// 若不倍频
+		register uint8_t ECnew = (ECA << 1) | ECB; // 更新记录状态
+		if(/*EC1old == 0 &&*/ ECnew == 3)	   EC1val++; // 逆时针
+		else if(/*EC1old == 1 &&*/ ECnew == 2) EC1val--; // 顺时针
+		EC1old = ECnew; // 更新记录状态
+	}
+}
+__INTERRUPT
+__HIGH_CODE
+void GPIOA_IRQHandler(void){ // PA中断 用于处理EC2
+	R16_PA_INT_IF = 0xFFFF; // 清除PA全部中断
+	TOG_EC2; // 反转中断极性
+	register uint8_t ECA = GET_EC2A, ECB = GET_EC2B; // 读引脚
+	if(EC2freq){	// 若启用倍频
+		if(ECA && ECB || !ECA && !ECB) EC2val--; // 顺时针(只针对开发使用的编码器 下同)
+		else						   EC2val++; // 逆时针
+	}else{			// 若不倍频
+		register uint8_t ECnew = (ECA << 1) | ECB; // 更新记录状态
+		if(EC2old == 0 && ECnew == 3)	   EC2val--; // 顺时针
+		else if(EC2old == 1 && ECnew == 2) EC2val++; // 逆时针
+		EC2old = ECnew; // 更新记录状态
+	}
+}
+
 void KeyRead(void){ // 按键读取
 	uint32_t x_word; // 读取后延后做逻辑运算 以作为电平动作延时
 	Y_HIGH_ALL;
@@ -102,20 +138,24 @@ void KeyRead(void){ // 按键读取
 	keyRaw[12] = !(x_word & X1_PIN);	keyRaw[13] = !(x_word & X2_PIN);
 	keyRaw[14] = !(x_word & X3_PIN);	keyRaw[15] = !(x_word & X4_PIN);
 
-#if (defined(DEBUG)) && 0 // 若启用串口1打印
-	keyRaw[12] = keyRaw[13] = keyRaw[14] = keyRaw[15] = 0; // Y4作TX1 故屏蔽此行
-#endif
 
 	// 测试代码!!!
 	// uint32_t testCycle = 65000, testPwm = 0;
 	// for(int i = 0; i < 16+3; i++){
-	// 	if(keyRaw[i]){
+	// 	if(keyRaw[i]){PRINT("key:%d ", i);
 	// 		testCycle = 65000 / (i + 1);
 	// 		testPwm = 300;
 	// 	}
-	// }
+	// }if(testPwm)PRINT("\n");
 	// BUZZ_CYCLE = testCycle;
-	// BUZZ_PWM = testPwm;
+	// BUZZ_DUTY = testPwm;
+	// 测试代码!!!
+	EC2freq = 1;
+	static uint8_t EC1valOld = 0, EC2valOld = 0;
+	if(EC1valOld != EC1val || EC2valOld != EC2val){
+		EC1valOld = EC1val; EC2valOld = EC2val;
+		PRINT("EC:%d %d\n", EC1val, EC2val);
+	}
 }
 
 void KeyFilter(uint8_t ts){//按键滤波

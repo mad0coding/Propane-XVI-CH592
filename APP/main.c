@@ -91,10 +91,8 @@ int main(void)
 
 	PWMX_CLKCfg(7); // 预分频 Fbase = Fsys/7
 	PWMX_16bit_CycleCfg(65000-1); // 16位数据宽度 Ncyc = RB_PWM_CYC_VALUE + 1
-	PWMX_16bit_ACTOUT(CH_PWM9, 600*0, High_Level, ENABLE); // PWM9 - 50%占空比
+	PWMX_16bit_ACTOUT(CH_PWM9, 0, High_Level, ENABLE); // PWM9 - 0%占空比
 	GPIOB_ModeCfg(GPIO_Pin_7, GPIO_ModeOut_PP_20mA); // BUZZ
-	BUZZ_CYCLE = 65000;
-	BUZZ_PWM = 600*0;
 
 	// GPIOB_ModeCfg(GPIO_Pin_6, GPIO_ModeOut_PP_5mA);		// X1
 	// GPIOB_ModeCfg(GPIO_Pin_0, GPIO_ModeOut_PP_5mA);		// X2
@@ -116,11 +114,16 @@ int main(void)
 	Y_HIGH_ALL; // 全部行拉高
 
 	GPIOB_ModeCfg(GPIO_Pin_22, GPIO_ModeIN_PU);	// KE1
-	GPIOB_ModeCfg(GPIO_Pin_23, GPIO_ModeIN_PU);	// KEC1A
-	GPIOB_ModeCfg(GPIO_Pin_4, GPIO_ModeIN_PU);	// KEC1B
+	GPIOB_ModeCfg(GPIO_Pin_23, GPIO_ModeIN_PU);	// EC1A
+	GPIOB_ModeCfg(GPIO_Pin_4, GPIO_ModeIN_PU);	// EC1B
 	GPIOA_ModeCfg(GPIO_Pin_4, GPIO_ModeIN_PU);	// KE2
 	GPIOA_ModeCfg(GPIO_Pin_11, GPIO_ModeIN_PU);	// EC2A
 	GPIOA_ModeCfg(GPIO_Pin_12, GPIO_ModeIN_PU);	// EC2B
+
+	GPIOB_ITModeCfg(GPIO_Pin_4, GPIO_ITMode_FallEdge);	// EC1B 下降沿中断
+	GPIOA_ITModeCfg(GPIO_Pin_12, GPIO_ITMode_FallEdge);	// EC2B 下降沿中断
+	PFIC_EnableIRQ(GPIO_B_IRQn); // PB中断使能
+	PFIC_EnableIRQ(GPIO_A_IRQn); // PA中断使能
 
 	GPIOA_ModeCfg(GPIO_Pin_13, GPIO_ModeIN_Floating); // ABAT
 	GPIOA_ModeCfg(GPIO_Pin_14, GPIO_ModeOut_PP_5mA); // MOSI
@@ -132,13 +135,8 @@ int main(void)
 	GPIOB_ModeCfg(GPIO_Pin_12, GPIO_ModeIN_Floating);	// GATEK
 	GPIOB_ModeCfg(GPIO_Pin_13, GPIO_ModeIN_Floating);	// GATER
 	
-	// GPIOB_ModeCfg(GPIO_Pin_22, GPIO_ModeOut_PP_5mA);
-	// while(1){
-	// 	DelayMs(500);
-	// 	GPIOB_SetBits(GPIO_Pin_22);
-	// 	DelayMs(500);
-	// 	GPIOB_ResetBits(GPIO_Pin_22);
-	// }
+	R32_PIN_CONFIG2 = 0x3080E3E0; // 关闭部分数字输入
+	
 
 	PRINT("%s\n", VER_LIB);
 	if(1*0){

@@ -11,16 +11,16 @@
 // #define XBASE_EP3_BUF		(XBASE_EP0_BUF + 64*5)
 // #define XBASE_FLASH_BUF		(1024+512)
 
-//IO定义
+// IO操作
 #define Y_HIGH(y)	GPIOA_SetBits((GPIO_Pin_6 << (y - 1)))
 #define Y_LOW(y)	GPIOA_ResetBits((GPIO_Pin_6 << (y - 1)))
 #define Y_HIGH_ALL	GPIOA_SetBits((GPIO_Pin_6 * 0xF))
 #define Y_LOW_ALL	GPIOA_ResetBits((GPIO_Pin_6 * 0xF))
+#define READ_X_ALL	GPIOB_ReadPort() // 读PB全部引脚
 #define X1_PIN		GPIO_Pin_6
 #define X2_PIN		GPIO_Pin_0
 #define X3_PIN		GPIO_Pin_15
 #define X4_PIN		GPIO_Pin_14
-#define READ_X_ALL	GPIOB_ReadPort()
 // #define GET_X1		(!GPIOB_ReadPortPin(GPIO_Pin_6))
 // #define GET_X2		(!GPIOB_ReadPortPin(GPIO_Pin_0))
 // #define GET_X3		(!GPIOB_ReadPortPin(GPIO_Pin_15))
@@ -30,25 +30,24 @@
 #define GET_KE1		(!GPIOB_ReadPortPin(GPIO_Pin_22))
 #define GET_KE2		(!GPIOA_ReadPortPin(GPIO_Pin_4))
 
+#define GET_EC1A	((R32_PB_PIN >> 23) & 1)
+#define GET_EC1B	((R32_PB_PIN >> 4) & 1)
+#define GET_EC2A	((R32_PA_PIN >> 11) & 1)
+#define GET_EC2B	((R32_PA_PIN >> 12) & 1)
+
+#define TOG_EC1		(R32_PB_OUT ^= GPIO_Pin_4) // 反转中断极性
+#define TOG_EC2		(R32_PA_OUT ^= GPIO_Pin_12)
+
 #define BASIC_GATE_ON	(R32_PB_DIR |= GPIO_Pin_13) // PP low
 #define BASIC_GATE_OFF	(R32_PB_DIR &= ~GPIO_Pin_13) // Floating
 #define LIGHT_GATE_ON	(R32_PB_DIR |= GPIO_Pin_12)
 #define LIGHT_GATE_OFF	(R32_PB_DIR &= ~GPIO_Pin_12)
 
-
-// #define KP_E1	P2_6
-// #define KP_E2	P0_0
-// #define KP_R	P1_5
-
-// #define KP_E1A	P2_4
-// #define KP_E1B	P2_2//INT0_
-// #define KP_E1C	P3_7//INT3
-// #define KP_E2A	P0_1
-// #define KP_E2B	P0_3
-// #define KP_E2C	P5_7
-
-#define BUZZ_PWM	R16_PWM9_DATA // 蜂鸣器驱动占空比
+#define BUZZ_DUTY	R16_PWM9_DATA // 蜂鸣器驱动占空比
 #define BUZZ_CYCLE	R32_PWM_REG_CYCLE // 蜂鸣器驱动周期
+
+
+
 
 
 #define ANA_MID(i)		Adc_Set_Mid[0 + (i)]
