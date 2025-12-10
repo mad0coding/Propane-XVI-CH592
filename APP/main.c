@@ -137,6 +137,45 @@ int main(void)
 	
 	R32_PIN_CONFIG2 = 0x3080E3E0; // 关闭部分数字输入
 	
+	DelayMs(100);
+	
+	R8_SPI0_CLOCK_DIV = 18; // 主频分频值 对应60MHz主频
+	R8_SPI0_CTRL_MOD = RB_SPI_ALL_CLEAR; // 状态清零
+	R8_SPI0_CTRL_MOD = RB_SPI_MOSI_OE; // 主机模式 仅使能MOSI输出
+	R8_SPI0_CTRL_CFG |= RB_SPI_AUTO_IF;     // 访问BUFFER/FIFO自动清除IF_BYTE_END标志
+	R8_SPI0_CTRL_CFG &= ~RB_SPI_DMA_ENABLE; // 不启动DMA方式
+
+	BASIC_GATE_ON; LIGHT_GATE_ON; //DelayUs(1);
+
+	SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);
+	SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);
+	SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);
+	SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);
+	SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);
+	SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);
+
+	DelayMs(1000);
+
+	while(1){
+		for(int i = 0; i < 16+1; i++){
+			SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);
+			SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);
+			SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);
+		}
+		DelayMs(1000);
+		for(int i = 0; i < 16+1; i++){
+			SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);
+			SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);
+			SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);
+		}
+		DelayMs(1000);
+		for(int i = 0; i < 16+1; i++){
+			SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);
+			SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);
+			SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);
+		}
+		DelayMs(1000);
+	}
 
 	PRINT("%s\n", VER_LIB);
 	if(1*0){
