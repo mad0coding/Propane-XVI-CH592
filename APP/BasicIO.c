@@ -17,7 +17,7 @@ uint8_t keyFltNum = 2; // 按键滤波参数
 // };
 
 // uint16_t adcValue[2] = {2048,2048};	// ADC采样值
-#define ALK_BUTTON_NUM 	(16+1+2)
+#define ALK_BUTTON_NUM 	(16+1+2) // 测试代码!!!
 static uint8_t keyRaw[ALK_BUTTON_NUM];		// 按键原始采样
 static uint8_t keyFlt[ALK_BUTTON_NUM];		// 按键滤波结果
 static uint8_t fltOld[ALK_BUTTON_NUM];		// 按键滤波用的旧值

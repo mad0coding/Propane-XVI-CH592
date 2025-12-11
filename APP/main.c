@@ -12,6 +12,7 @@
 #include "HidBLE.h"
 #include "HidUSB.h"
 #include "BasicIO.h"
+#include "RgbDrv.h"
 
 /*********************************************************************
  * GLOBAL TYPEDEFS
@@ -86,7 +87,7 @@ int main(void)
 	R8_UART1_DIV = 1;
 	R8_UART1_FCR = (2 << 6) | RB_FCR_TX_FIFO_CLR | RB_FCR_RX_FIFO_CLR | RB_FCR_FIFO_EN; // FIFO打开
 	R8_UART1_LCR = RB_LCR_WORD_SZ; // 8bit数据
-	// R8_UART1_IER = RB_IER_TXD_EN; // 使能输出
+	R8_UART1_IER = RB_IER_TXD_EN; // 使能输出
 #endif
 
 	PWMX_CLKCfg(7); // 预分频 Fbase = Fsys/7
@@ -142,38 +143,51 @@ int main(void)
 	R8_SPI0_CLOCK_DIV = 18; // 主频分频值 对应60MHz主频
 	R8_SPI0_CTRL_MOD = RB_SPI_ALL_CLEAR; // 状态清零
 	R8_SPI0_CTRL_MOD = RB_SPI_MOSI_OE; // 主机模式 仅使能MOSI输出
-	R8_SPI0_CTRL_CFG |= RB_SPI_AUTO_IF;     // 访问BUFFER/FIFO自动清除IF_BYTE_END标志
-	R8_SPI0_CTRL_CFG &= ~RB_SPI_DMA_ENABLE; // 不启动DMA方式
+	R8_SPI0_CTRL_CFG |= RB_SPI_AUTO_IF; // 访问BUFFER/FIFO自动清除IF_BYTE_END标志
+	R8_SPI0_CTRL_CFG &= ~RB_SPI_DMA_ENABLE; // 先不启动DMA
+	// R8_SPI0_INT_FLAG = RB_SPI_IF_CNT_END | RB_SPI_IF_DMA_END; // 清零完成标志
+	
 
 	BASIC_GATE_ON; LIGHT_GATE_ON; //DelayUs(1);
 
-	SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);
-	SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);
-	SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);
-	SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);
-	SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);
-	SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);
 
+	uint8_t bufG[] = {0x01, 0x00, 0x00};
+	uint8_t bufR[] = {0x00, 0x01, 0x00};
+	uint8_t bufB[] = {0x00, 0x00, 0x01};
+	// uint32_t spiBufG[] = {0xEEEEEEEE, 0x88888888, 0x88888888};
+	// uint32_t spiBufR[] = {0x88888888, 0xEEEEEEEE, 0x88888888};
+	// uint32_t spiBufB[] = {0x88888888, 0x88888888, 0xEEEEEEEE};
+	// uint32_t spiBuf[3*(1+16)];
+
+	
 	DelayMs(1000);
+
+	// while(1){
+	// 	PRINT("0\n");
+	// 	DelayMs(1000);
+	// }
 
 	while(1){
 		for(int i = 0; i < 16+1; i++){
-			SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);
-			SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);
-			SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);
+			memcpy(frameBuf + 3*i, bufG, 3);
+			// memcpy(spiBuf + i * 3, spiBufG, 3*4);
 		}
+		// for(int i = 0; i < 17; i++){
+		// 	// PRINT("-%s\n", VER_LIB);
+		// 	PRINT("%08X %08X %08X \n", spiBuf[i*3], spiBuf[i*3+1], spiBuf[i*3+2]);
+		// }
+		// SPI0_MasterDMATrans((uint8_t*)spiBuf, 4 * 3*17);
+		WsWrite(17);
 		DelayMs(1000);
 		for(int i = 0; i < 16+1; i++){
-			SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);
-			SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);
-			SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);
+			memcpy(frameBuf + 3*i, bufR, 3);
 		}
+		WsWrite(17);
 		DelayMs(1000);
 		for(int i = 0; i < 16+1; i++){
-			SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);
-			SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);SPI0_MasterSendByte(0x88);
-			SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);SPI0_MasterSendByte(0xEE);
+			memcpy(frameBuf + 3*i, bufB, 3);
 		}
+		WsWrite(17);
 		DelayMs(1000);
 	}
 
