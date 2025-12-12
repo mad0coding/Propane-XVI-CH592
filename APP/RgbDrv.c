@@ -39,7 +39,7 @@ static const uint32_t BYTE2SPI_TAB[] = { // 亮度字节向SPI输出映射表
 	0x88E8EEEE,0x8EE8EEEE,0xE8E8EEEE,0xEEE8EEEE,0x88EEEEEE,0x8EEEEEEE,0xE8EEEEEE,0xEEEEEEEE,
 };
 
-__attribute__((aligned(4))) static uint32_t spiBuf[3*(1+16)]; // SPI DMA缓存 4字节对应WS2812的1字节
+__attribute__((aligned(4))) static uint32_t spiBuf[3 * (1 + ALK_KEY_NUM)]; // SPI DMA缓存 4字节对应WS2812的1字节
 
 /*static*/ uint8_t frameBuf[3 * (1 + ALK_KEY_NUM)] = {0}; // 帧缓存 GRB
 
@@ -67,45 +67,15 @@ void RgbMap(void){ // 键盘RGB映射
 }
 
 void WsWrite(uint8_t num){ // 写入灯
-	for(uint8_t i = 0; i < num * 3; i++){ // 数据预处理
-		// register uint32_t w = frameBuf[i]; // x: 00000000 00000000 00000000 b7b6b5b4b3b2b1b0
-		// w = (w | (w << 12)) & 0x000F000F; // 在字内处理8bit  低4位不动 高4位移(16-4)位 00000000 0000b7b6b5b4 00000000 0000b3b2b1b0
-		// w = (w | (w << 6))  & 0x03030303; // 每半字内处理4bit 低2位不动 高2位移(8-2)位 000000b7b6 000000b5b4 000000b3b2 000000b1b0
-		// w = (w | (w << 3))  & 0x11111111; // 每字节内处理2bit 低1位不动 高1位移(4-1)位 000b7000b6 000b5000b4 000b3000b2 000b1000b0
-		// w = ((w << 24) & 0xFF000000) | ((w << 8) & 0x00FF0000) | ((w >> 8) & 0x0000FF00) | ((w >> 24) & 0x000000FF);
-		// w = (w & 0x80) >> 3 | (w & 0x40) >> 6 | (w & 0x20) << 7 | (w << 0x10) << 4 |
-		// 	(w & 0x08) << 17 | (w & 0x04) << 14 | (w & 0x02) << 27 | (w << 0x01) << 24; // tttttttt
-		// spiBuf[i] = (w * 0x06) | 0x88888888; // 每半字节内 bit3为1 bit0为0 bit2bit1由数据决定
-		spiBuf[i] = BYTE2SPI_TAB[frameBuf[i]];
-	}
-
-	// for(int i = 0; i < 17; i++){
-	// 	PRINT("%08X %08X %08X \n", spiBuf[i*3], spiBuf[i*3+1], spiBuf[i*3+2]);
-	// }
+	if(!(R8_SPI0_INT_FLAG & RB_SPI_FREE)) return; // 若SPI非空闲则退出
+	
+	for(uint8_t i = 0; i < num * 3; i++) spiBuf[i] = BYTE2SPI_TAB[frameBuf[i]]; // 数据预处理 查表映射
 
 	R16_SPI0_DMA_BEG = (uint32_t)spiBuf; // DMA起始地址
-	R16_SPI0_DMA_END = (uint32_t)(spiBuf + num * 4 * 3); // DMA终止地址
+	R16_SPI0_DMA_END = (uint32_t)(spiBuf + num * 3); // DMA终止地址
 	R16_SPI0_TOTAL_CNT = num * 4 * 3; // DMA长度
 
-	// uint32_t spiBufG[] = {0xEEEEEEEE, 0x88888888, 0x88888888};
-	// uint32_t spiBufR[] = {0x88888888, 0xEEEEEEEE, 0x88888888};
-	// uint32_t spiBufB[] = {0x88888888, 0x88888888, 0xEEEEEEEE};
-
-	// static int t = 0;
-	// for(int i = 0; i < num; i++){
-	// 	if(t == 0) memcpy(spiBuf + i * 3, spiBufG, 3*4);
-	// 	else if(t == 1) memcpy(spiBuf + i * 3, spiBufR, 3*4);
-	// 	else memcpy(spiBuf + i * 3, spiBufB, 3*4);
-	// 	t = (t + 1) % 3;
-	// }
-
-	SPI0_MasterDMATrans((uint8_t*)spiBuf, num * 4 * 3);
-
-	// R8_SPI0_INT_FLAG = RB_SPI_IF_CNT_END | RB_SPI_IF_DMA_END; // 清零完成标志
-	// R8_SPI0_CTRL_CFG |= RB_SPI_DMA_ENABLE; // 启动DMA
-	// while(!(R8_SPI0_INT_FLAG & RB_SPI_IF_CNT_END));
-	// R8_SPI0_CTRL_CFG &= ~RB_SPI_DMA_ENABLE;
-
+	R8_SPI0_CTRL_CFG |= RB_SPI_DMA_ENABLE; // 启动DMA
 }
 
 

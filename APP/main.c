@@ -138,57 +138,37 @@ int main(void)
 	
 	R32_PIN_CONFIG2 = 0x3080E3E0; // 关闭部分数字输入
 	
-	DelayMs(100);
 	
 	R8_SPI0_CLOCK_DIV = 18; // 主频分频值 对应60MHz主频
 	R8_SPI0_CTRL_MOD = RB_SPI_ALL_CLEAR; // 状态清零
 	R8_SPI0_CTRL_MOD = RB_SPI_MOSI_OE; // 主机模式 仅使能MOSI输出
-	R8_SPI0_CTRL_CFG |= RB_SPI_AUTO_IF; // 访问BUFFER/FIFO自动清除IF_BYTE_END标志
-	R8_SPI0_CTRL_CFG &= ~RB_SPI_DMA_ENABLE; // 先不启动DMA
-	// R8_SPI0_INT_FLAG = RB_SPI_IF_CNT_END | RB_SPI_IF_DMA_END; // 清零完成标志
-	
+	R8_SPI0_CTRL_CFG = 0; // 高位在前 DMA不循环 先不启动DMA
+
 
 	BASIC_GATE_ON; LIGHT_GATE_ON; //DelayUs(1);
 
+	uint8_t bufGRB[] = {0x01, 0x00, 0x00,	0x00, 0x01, 0x00,	0x00, 0x00, 0x01,
+						0x00, 0x01, 0x01,	0x01, 0x00, 0x01,	0x01, 0x01, 0x00};
 
-	uint8_t bufG[] = {0x01, 0x00, 0x00};
-	uint8_t bufR[] = {0x00, 0x01, 0x00};
-	uint8_t bufB[] = {0x00, 0x00, 0x01};
-	// uint32_t spiBufG[] = {0xEEEEEEEE, 0x88888888, 0x88888888};
-	// uint32_t spiBufR[] = {0x88888888, 0xEEEEEEEE, 0x88888888};
-	// uint32_t spiBufB[] = {0x88888888, 0x88888888, 0xEEEEEEEE};
-	// uint32_t spiBuf[3*(1+16)];
-
-	
+	for(int i = 0; i < 2; i++){
+		memcpy(frameBuf + 3*i, bufGRB, 3);
+	}
+	WsWrite(2);
 	DelayMs(1000);
 
-	// while(1){
-	// 	PRINT("0\n");
-	// 	DelayMs(1000);
-	// }
-
+	uint8_t a = 5, b = 1;
 	while(1){
-		for(int i = 0; i < 16+1; i++){
-			memcpy(frameBuf + 3*i, bufG, 3);
-			// memcpy(spiBuf + i * 3, spiBufG, 3*4);
+		a = (a + 1) % 6;
+		for(int i = -255; i < 256; i++){
+			b = 255 - (i > 0 ? i : -i);
+			uint8_t buf[3];
+			for(int i = 0; i < 3; i++) buf[i] = bufGRB[a*3 + i] * b;
+			for(int i = 0; i < 16+1; i++){
+				memcpy(frameBuf + 3*i, buf, 3);
+			}
+			WsWrite(17);
+			DelayMs(10);
 		}
-		// for(int i = 0; i < 17; i++){
-		// 	// PRINT("-%s\n", VER_LIB);
-		// 	PRINT("%08X %08X %08X \n", spiBuf[i*3], spiBuf[i*3+1], spiBuf[i*3+2]);
-		// }
-		// SPI0_MasterDMATrans((uint8_t*)spiBuf, 4 * 3*17);
-		WsWrite(17);
-		DelayMs(1000);
-		for(int i = 0; i < 16+1; i++){
-			memcpy(frameBuf + 3*i, bufR, 3);
-		}
-		WsWrite(17);
-		DelayMs(1000);
-		for(int i = 0; i < 16+1; i++){
-			memcpy(frameBuf + 3*i, bufB, 3);
-		}
-		WsWrite(17);
-		DelayMs(1000);
 	}
 
 	PRINT("%s\n", VER_LIB);
