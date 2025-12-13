@@ -171,6 +171,39 @@ int main(void)
 	// 	}
 	// }
 
+    ADC_ExtSingleChSampInit(SampleFreq_3_2, ADC_PGA_1_4); // 3.2M时钟(采样率约为其1/18) 1/4增益
+
+	int16_t RoughCalib_Value = ADC_DataCalib_Rough(); // 检测ADC内部偏差
+    PRINT("RoughCalib_Value = %d\n", RoughCalib_Value);
+
+	uint16_t adcBuff[40];
+
+    ADC_ChannelCfg(ADC_CH_V);
+
+    for(uint8_t i = 0; i < 20; i++){ // 连续采样20次
+        adcBuff[i] = ADC_ExcutSingleConver() + RoughCalib_Value;
+		PRINT("%d \n", adcBuff[i]);
+    }
+
+	while(1){
+		ADC_ExtSingleChSampInit(SampleFreq_3_2, ADC_PGA_1_4);
+		ADC_ChannelCfg(ADC_CH_X);
+		adcBuff[0] = ADC_ExcutSingleConver();
+		ADC_ChannelCfg(ADC_CH_Y);
+		adcBuff[2] = ADC_ExcutSingleConver();
+		ADC_ExtSingleChSampInit(SampleFreq_3_2, ADC_PGA_1_2);
+		ADC_ChannelCfg(ADC_CH_X);
+		adcBuff[1] = ADC_ExcutSingleConver();
+		ADC_ChannelCfg(ADC_CH_Y);
+		adcBuff[3] = ADC_ExcutSingleConver();
+
+		adcBuff[0] = 2*(adcBuff[0] + RoughCalib_Value - 1024); adcBuff[2] = 2*(adcBuff[2] + RoughCalib_Value - 1024);
+		adcBuff[1] = adcBuff[1] + RoughCalib_Value; adcBuff[3] = adcBuff[3] + RoughCalib_Value; // 两种增益缩放到一致对比
+		PRINT("X4 %d X2 %d	Y4 %d Y2 %d\n", adcBuff[0], adcBuff[1], adcBuff[2], adcBuff[3]);
+
+		DelayMs(200);
+	}
+
 	PRINT("%s\n", VER_LIB);
 	if(1*0){
 		CH59x_BLEInit();

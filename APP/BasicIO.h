@@ -47,6 +47,10 @@
 #define BUZZ_CYCLE	R32_PWM_REG_CYCLE // 蜂鸣器驱动周期
 
 
+#define ADC_CH_V	3 // 电压检测通道
+#define ADC_CH_X	5 // 摇杆X通道
+#define ADC_CH_Y	1 // 摇杆Y通道
+
 
 
 
