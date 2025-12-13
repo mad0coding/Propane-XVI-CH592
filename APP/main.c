@@ -13,13 +13,12 @@
 #include "HidUSB.h"
 #include "BasicIO.h"
 #include "RgbDrv.h"
+#include "ParaConfig.h"
 
 /*********************************************************************
  * GLOBAL TYPEDEFS
  */
 __attribute__((aligned(4))) uint32_t MEM_BUF[BLE_MEMHEAP_SIZE / 4];
-
-__attribute__((aligned(4))) uint8_t FlashBuf[4096+512];
 
 #if(defined(BLE_MAC)) && (BLE_MAC == TRUE)
 const uint8_t MacAddr[6] = {0x84, 0xC2, 0xE4, 0x03, 0x02, 0x02};
@@ -144,6 +143,7 @@ int main(void)
 	R8_SPI0_CTRL_MOD = RB_SPI_MOSI_OE; // 主机模式 仅使能MOSI输出
 	R8_SPI0_CTRL_CFG = 0; // 高位在前 DMA不循环 先不启动DMA
 
+	ParaLoad(); // 参数读取
 
 	BASIC_GATE_ON; LIGHT_GATE_ON; //DelayUs(1);
 
@@ -156,20 +156,20 @@ int main(void)
 	WsWrite(2);
 	DelayMs(1000);
 
-	uint8_t a = 5, b = 1;
-	while(1){
-		a = (a + 1) % 6;
-		for(int i = -255; i < 256; i++){
-			b = 255 - (i > 0 ? i : -i);
-			uint8_t buf[3];
-			for(int i = 0; i < 3; i++) buf[i] = bufGRB[a*3 + i] * b;
-			for(int i = 0; i < 16+1; i++){
-				memcpy(frameBuf + 3*i, buf, 3);
-			}
-			WsWrite(17);
-			DelayMs(10);
-		}
-	}
+	// uint8_t a = 5, b = 1;
+	// while(1){
+	// 	a = (a + 1) % 6;
+	// 	for(int i = -255; i < 256; i++){
+	// 		b = 255 - (i > 0 ? i : -i);
+	// 		uint8_t buf[3];
+	// 		for(int i = 0; i < 3; i++) buf[i] = bufGRB[a*3 + i] * b;
+	// 		for(int i = 0; i < 16+1; i++){
+	// 			memcpy(frameBuf + 3*i, buf, 3);
+	// 		}
+	// 		WsWrite(17);
+	// 		DelayMs(10);
+	// 	}
+	// }
 
 	PRINT("%s\n", VER_LIB);
 	if(1*0){
@@ -180,9 +180,7 @@ int main(void)
 		HidEmu_Init();
 	}
 	USB_Init();
-	FlashBuf[0] = 0; // 测试代码!!!
-	// uint8_t s = FLASH_ROM_ERASE(4096*0, 4096*1);
-	// PRINT("FLASH_ROM_ERASE=%02x\n", s);while(1);
+	
 	Main_Circulation();
 }
 
