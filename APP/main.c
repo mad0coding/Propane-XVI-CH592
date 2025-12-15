@@ -19,7 +19,7 @@
  * GLOBAL TYPEDEFS
  */
 __attribute__((aligned(4))) uint32_t MEM_BUF[BLE_MEMHEAP_SIZE / 4];
-__attribute__((aligned(4))) uint16_t adcBuff[40] = {0};
+__attribute__((aligned(4))) uint16_t adcBuff[3*16] = {0};
 
 #if(defined(BLE_MAC)) && (BLE_MAC == TRUE)
 const uint8_t MacAddr[6] = {0x84, 0xC2, 0xE4, 0x03, 0x02, 0x02};
@@ -185,26 +185,19 @@ int main(void)
 
 	for(uint8_t i = 0; i < 20; i++) PRINT("%d \n", adcBuff[i]);
 
-	PRINT("\n3.Single channel DMA sampling...\n");
-	ADC_ChannelCfg(ADC_CH_X);
-	ADC_AutoConverCycle(192); // 采样周期为 (256-192)*16个系统时钟
+	PRINT("\nADC Scanning...\n");
+	ADC_ChannelCfg(ADC_CH_V); // SCAN_CH0
+	R32_ADC_SCAN_CFG1 = ADC_CH_X | (ADC_CH_Y << 4); // SCAN_CH1 SCAN_CH2
+	R32_ADC_SCAN_CFG2 = RB_ADC_IF_SCAN_END | RB_ADC_SCAN_SEL | ((3 - 1) << 16); // 清结束标志 选ADC而非TKEY 3个通道
+	ADC_AutoConverCycle(192*0); // 采样周期为 (256-192)*16个系统时钟
 	R8_ADC_CONVERT = 0; // 清ADC转换完成标志
-	ADC_DMACfg(ENABLE, (uint32_t)&adcBuff[0], (uint32_t)&adcBuff[10], ADC_Mode_Single);
-	// PFIC_EnableIRQ(ADC_IRQn);
+	ADC_DMACfg(ENABLE, (uint32_t)&adcBuff[0], (uint32_t)&adcBuff + sizeof(adcBuff), ADC_Mode_Single);
 	ADC_StartAutoDMA();
 	while(!(R8_ADC_DMA_IF & RB_ADC_IF_DMA_END)); // 等待DMA完成
 	ADC_DMACfg(DISABLE, 0, 0, 0);
-	for(uint8_t i = 0; i < 20; i++) PRINT("%d \n", adcBuff[i]);
+	for(uint8_t i = 0; i < sizeof(adcBuff) / 2; i++) PRINT("i%d %d \n", i, adcBuff[i]);
 
 	while(1){
-		ADC_ChannelCfg(ADC_CH_X);
-		adcBuff[0] = ADC_ExcutSingleConver();
-		ADC_ChannelCfg(ADC_CH_Y);
-		adcBuff[1] = ADC_ExcutSingleConver();
-
-		adcBuff[0] = adcBuff[0] + adcCalib; adcBuff[1] = adcBuff[1] + adcCalib;
-		PRINT("X4 %d	Y4 %d\n", adcBuff[0], adcBuff[1]);
-
 		DelayMs(50);
 	}
 
