@@ -2,21 +2,35 @@
 #include "BasicIO.h"
 
 
+//测试代码
+#define LIMIT(_X, _min, _max)   (MIN(MAX(_X, _min), _max))
+#define MIN(_X, _Y)             ((_X) < (_Y) ? (_X) : (_Y))
+#define MAX(_X, _Y)             ((_X) > (_Y) ? (_X) : (_Y))
+#define ABS(_X)                 ((_X) > 0 ? (_X) : (-(_X)))
+#define SIGN(_X)                (((_X)<0) ? (-1) : (((_X)>0) ? 1 : 0))
+int16_t asValue[2];
+
+
 // uint32_t Systime = 0;//系统时间
 
 // uint8_t debugBuf[64];
 
+__attribute__((aligned(4))) uint16_t adcBuf[3*ADC_REPEAT] = {0}; // ADC DMA缓存
+
 uint8_t keyFltNum = 2; // 按键滤波参数
 
-// uint16_t Adc_Set_Mid[2*5] = {//校正值
-// 	2048,2048,	//中位值
-// 	2048,2048,	//上范围值
-// 	2048,2048,	//下范围值
-// 	4095,4095,	//上限值
-// 	0,0,		//下限值
-// };
+uint16_t batVoltage = 4200; // 电池电压(mV)
 
-// uint16_t adcValue[2] = {2048,2048};	// ADC采样值
+int16_t adcCalib = 0; // ADC内部偏差校正值
+
+int16_t Adc_Set_Mid[2*3] = {//校正值
+	2341,2341,	//中位值
+	3145,3145,	//上限值
+	1536,1536,	//下限值
+};
+
+// uint16_t adcValue[1+2] = {0}; // ADC采样值(多次加和)
+
 #define ALK_BUTTON_NUM 	(16+1+2) // 测试代码!!!
 static uint8_t keyRaw[ALK_BUTTON_NUM];		// 按键原始采样
 static uint8_t keyFlt[ALK_BUTTON_NUM];		// 按键滤波结果
@@ -47,33 +61,38 @@ static uint8_t fltCount[ALK_BUTTON_NUM];	// 按键滤波计数
 // 	MySrNumInfo[0] = 26; MySrNumInfo[1] = 0x03;//长度 类型
 // }
 
-// void AdcRead(void){//摇杆读取
-// 	static uint8_t ch = 1;	//0或1 代表通道0或2
-// 	if(ADC_CTRL & bADC_IF){		//若ADC采样完成
-// 		ADC_CTRL = bADC_IF;			//清标志
-// 		//adcValue[!ch] = ADC_DAT;	//记录采样值
-// 		//adcValue[!ch] = (ADC_DAT + adcValue[!ch]) >> 1;	//记录采样值 有滤波
-// 		ch = !ch;					//切换选择
-// 		adcValue[ch] += ((int16_t)ADC_DAT - (int16_t)adcValue[ch]) >> 2;	//记录采样值 有滤波
-// 		ADC_ExChannelSelect(ch*2);	//选择通道ch 0或2
-// 		ADC_StartSample();			//启动下一次ADC采样
-// 	}
-// }
+void AdcRead(uint8_t ch){ // 模拟量读取
+	uint8_t validNum = 0; // 有效采样个数
+	int32_t sum = 0; // 和
+	for(uint8_t i = 0; i < ADC_REPEAT; i++){ // 遍历本通道所有采样
+		if(adcBuf[3*i + ch] > 0){ // 若采样有效
+			sum += adcBuf[3*i + ch]; // 求和
+			validNum++; // 计数
+		}
+	}
+	if(validNum){ // 存在有效采样
+		if(ch == 0){ // 电压通道
+			sum += adcCalib * validNum; // 校正内部偏差
+			if(sum >= 3*512) batVoltage = (sum - 3*512*validNum) * 1050 / (512/2 * validNum); // 计算电池电压(mV)
+		}
+		else{ // 摇杆通道
+			uint8_t i = ch - 1;
+			int32_t as = sum - ANA_MID(i) * validNum; // 移到中位
+			if(as < 0) as = as * 4096L / ((ANA_MID(i) - ANA_MIN(i)) * validNum); // 放大到负4096
+			else as = as * 4096L / ((ANA_MAX(i) - ANA_MID(i)) * validNum); // 放大到正4096
+			asValue[i] = LIMIT(as, -4096, 4096) * (3 - ch*2); // 钳位 调整方向 向右/上为正
+		}
+	}
+	if(ch == 2){
+		PRINT("V: %d	X: %d	Y:%d\n", batVoltage, asValue[0], asValue[1]);
+	}
+}
 
 // void EcRead(void){ // 旋钮读取
 // 	ecValue[0] -= (CFG_E_DIR(0) * 2 - 1) * (int8_t)(EC1val); // 编码器计数读取
 // 	EC1val = 0; // 编码器清零
 // 	ecValue[1] -= (CFG_E_DIR(1) * 2 - 1) * (int8_t)(EC2val); // 编码器计数读取
 // 	EC2val = 0; // 编码器清零
-
-// 	rkValue[0] = LIMIT(adcValue[0], ANA_MIN(0), ANA_MAX(0)); // 钳位
-// 	rkValue[1] = LIMIT(adcValue[1], ANA_MIN(1), ANA_MAX(1));
-
-// 	if(rkValue[0] < ANA_MID(0)) rkValue[0] = -((ALK_S16)rkValue[0] - (ALK_S16)ANA_MID(0)) * 4096L / ANA_DOWN(0); // 向右为正
-// 	else rkValue[0] = -((ALK_S16)rkValue[0] - (ALK_S16)ANA_MID(0)) * 4096L / ANA_UP(0); // 放大到正负4096
-	
-// 	if(rkValue[1] < ANA_MID(1)) rkValue[1] = ((ALK_S16)rkValue[1] - (ALK_S16)ANA_MID(1)) * 4096L / ANA_DOWN(1); // 向上为正
-// 	else rkValue[1] = ((ALK_S16)rkValue[1] - (ALK_S16)ANA_MID(1)) * 4096L / ANA_UP(1);
 // }
 
 uint8_t EC1old = 0, EC2old = 0; // 0~3分别为A↓B0,A↓B1,A↑B0,A↑B1

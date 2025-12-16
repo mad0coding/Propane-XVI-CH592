@@ -19,7 +19,6 @@
  * GLOBAL TYPEDEFS
  */
 __attribute__((aligned(4))) uint32_t MEM_BUF[BLE_MEMHEAP_SIZE / 4];
-__attribute__((aligned(4))) uint16_t adcBuff[3*16] = {0};
 
 #if(defined(BLE_MAC)) && (BLE_MAC == TRUE)
 const uint8_t MacAddr[6] = {0x84, 0xC2, 0xE4, 0x03, 0x02, 0x02};
@@ -155,7 +154,6 @@ int main(void)
 		memcpy(frameBuf + 3*i, bufGRB, 3);
 	}
 	WsWrite(2);
-	DelayMs(1000);
 
 	// uint8_t a = 5, b = 1;
 	// while(1){
@@ -173,32 +171,30 @@ int main(void)
 	// }
 
 	ADC_ExtSingleChSampInit(SampleFreq_3_2, ADC_PGA_1_4); // 3.2M时钟(采样率约为其1/18) 1/4增益
+	adcCalib = ADC_DataCalib_Rough(); // 检测ADC内部偏差
 
-	int16_t adcCalib = ADC_DataCalib_Rough(); // 检测ADC内部偏差
-	PRINT("adcCalib = %d\n", adcCalib);
-
-	ADC_ChannelCfg(ADC_CH_V);
-
-	for(uint8_t i = 0; i < 20; i++){ // 连续采样20次
-		adcBuff[i] = ADC_ExcutSingleConver() + adcCalib*0;
-	}
-
-	for(uint8_t i = 0; i < 20; i++) PRINT("%d \n", adcBuff[i]);
-
-	PRINT("\nADC Scanning...\n");
 	ADC_ChannelCfg(ADC_CH_V); // SCAN_CH0
 	R32_ADC_SCAN_CFG1 = ADC_CH_X | (ADC_CH_Y << 4); // SCAN_CH1 SCAN_CH2
 	R32_ADC_SCAN_CFG2 = RB_ADC_IF_SCAN_END | RB_ADC_SCAN_SEL | ((3 - 1) << 16); // 清结束标志 选ADC而非TKEY 3个通道
-	ADC_AutoConverCycle(192*0); // 采样周期为 (256-192)*16个系统时钟
+	ADC_AutoConverCycle(0); // 采样周期为 (256-0)*16个系统时钟
 	R8_ADC_CONVERT = 0; // 清ADC转换完成标志
-	ADC_DMACfg(ENABLE, (uint32_t)&adcBuff[0], (uint32_t)&adcBuff + sizeof(adcBuff), ADC_Mode_Single);
-	ADC_StartAutoDMA();
-	while(!(R8_ADC_DMA_IF & RB_ADC_IF_DMA_END)); // 等待DMA完成
-	ADC_DMACfg(DISABLE, 0, 0, 0);
-	for(uint8_t i = 0; i < sizeof(adcBuff) / 2; i++) PRINT("i%d %d \n", i, adcBuff[i]);
+	ADC_DMACfg(ENABLE, (uint32_t)&adcBuf[0], (uint32_t)&adcBuf + sizeof(adcBuf), ADC_Mode_LOOP); // 循环DMA配置
+	ADC_StartAutoDMA(); // DMA启动
 
 	while(1){
-		DelayMs(50);
+		// int32_t x = 0, y = 0;
+		// for(uint8_t i = 0; i < 16; i++){
+		// 	x += adcBuf[3*i + 1];
+		// 	y += adcBuf[3*i + 2];
+		// }
+		// PRINT("X: %d	Y: %d\n", x, y);
+		// x = (x + (adcCalib - 2341)*16) * 4095 / 805/16;
+		// y = (y + (adcCalib - 2341)*16) * 4095 / 805/16;
+		// PRINT("X: %d	Y: %d\n", x, y);
+		AdcRead(0);
+		AdcRead(1);
+		AdcRead(2);
+		DelayMs(10);
 	}
 
 	PRINT("%s\n", VER_LIB);

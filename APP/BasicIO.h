@@ -52,19 +52,23 @@
 #define ADC_CH_Y	1 // 摇杆Y通道
 
 
-
+#define ADC_REPEAT  16 // ADC重复采样次数
 
 #define ANA_MID(i)		Adc_Set_Mid[0 + (i)]
-#define ANA_UP(i)		Adc_Set_Mid[2 + (i)]
-#define ANA_DOWN(i)		Adc_Set_Mid[4 + (i)]
-#define ANA_MAX(i)		Adc_Set_Mid[6 + (i)]
-#define ANA_MIN(i)		Adc_Set_Mid[8 + (i)]
+#define ANA_MAX(i)		Adc_Set_Mid[2 + (i)]
+#define ANA_MIN(i)		Adc_Set_Mid[4 + (i)]
 
 //时间监测 测试代码
 #define TICK_SOURSE			((TH0 << 8) | TL0)
 #define TICK_START(t)		do{ tickStart = (t); }while(0)
 #define TICK_END(t)			do{ tickEnd = (t); tickDif = tickEnd - tickStart; }while(0)
 #define TICK_END_TH(t, th)	do{ tickEnd = (t) - tickStart; if(tickEnd > th) tickDif = tickEnd; }while(0)
+
+
+extern __attribute__((aligned(4))) uint16_t adcBuf[3*16]; // ADC DMA缓存 测试代码
+extern int16_t adcCalib; // ADC校正值 测试代码
+
+
 // extern UINT16D tickStart, tickEnd, tickDif;
 
 // extern uint32_t Systime;//系统时间
@@ -84,7 +88,7 @@
 
 
 // void ArrayInit(void);//数组初始化
-// void AdcRead(void);//摇杆读取
+void AdcRead(uint8_t ch); // 模拟量读取
 // void EcRead(void); // 旋钮读取
 void KeyRead(void); // 按键读取
 // void KeyFilter(uint8_t ts);//按键滤波
