@@ -2,14 +2,29 @@
 #include "BasicIO.h"
 
 
-//测试代码
+// 以下为 测试代码
+#define ALK_BUTTON_NUM 	(16+1+2) // 测试代码!!!
+#define CFG_E_DIR(i)	(!(i))
+#define CFG_KB_DIR		1
+#define ALK_U8C			const uint8_t
 #define LIMIT(_X, _min, _max)   (MIN(MAX(_X, _min), _max))
 #define MIN(_X, _Y)             ((_X) < (_Y) ? (_X) : (_Y))
 #define MAX(_X, _Y)             ((_X) > (_Y) ? (_X) : (_Y))
 #define ABS(_X)                 ((_X) > 0 ? (_X) : (-(_X)))
 #define SIGN(_X)                (((_X)<0) ? (-1) : (((_X)>0) ? 1 : 0))
 int16_t asValue[2];
+uint8_t ecValue[2];
+uint8_t keyOld[ALK_BUTTON_NUM], keyNow[ALK_BUTTON_NUM];
+ALK_U8C TURN_L90[16] = {3,	7,	11,	15,
+						2,	6,	10,	14,
+						1,	5,	9,	13,
+						0,	4,	8,	12}; // 左旋按键映射矩阵
+ALK_U8C TURN_R90[16] = {12,	8,	4,	0,
+						13,	9,	5,	1,
+						14,	10,	6,	2,
+						15,	11,	7,	3}; // 右旋按键映射矩阵
 
+// 以上为 测试代码
 
 // uint32_t Systime = 0;//系统时间
 
@@ -29,9 +44,7 @@ int16_t Adc_Set_Mid[2*3] = {//校正值
 	1536,1536,	//下限值
 };
 
-// uint16_t adcValue[1+2] = {0}; // ADC采样值(多次加和)
 
-#define ALK_BUTTON_NUM 	(16+1+2) // 测试代码!!!
 static uint8_t keyRaw[ALK_BUTTON_NUM];		// 按键原始采样
 static uint8_t keyFlt[ALK_BUTTON_NUM];		// 按键滤波结果
 static uint8_t fltOld[ALK_BUTTON_NUM];		// 按键滤波用的旧值
@@ -61,39 +74,24 @@ static uint8_t fltCount[ALK_BUTTON_NUM];	// 按键滤波计数
 // 	MySrNumInfo[0] = 26; MySrNumInfo[1] = 0x03;//长度 类型
 // }
 
-void AdcRead(uint8_t ch){ // 模拟量读取
-	uint8_t validNum = 0; // 有效采样个数
-	int32_t sum = 0; // 和
-	for(uint8_t i = 0; i < ADC_REPEAT; i++){ // 遍历本通道所有采样
-		if(adcBuf[3*i + ch] > 0){ // 若采样有效
-			sum += adcBuf[3*i + ch]; // 求和
-			validNum++; // 计数
-		}
-	}
-	if(validNum){ // 存在有效采样
-		if(ch == 0){ // 电压通道
-			sum += adcCalib * validNum; // 校正内部偏差
-			if(sum >= 3*512) batVoltage = (sum - 3*512*validNum) * 1050 / (512/2 * validNum); // 计算电池电压(mV)
-		}
-		else{ // 摇杆通道
-			uint8_t i = ch - 1;
-			int32_t as = sum - ANA_MID(i) * validNum; // 移到中位
-			if(as < 0) as = as * 4096L / ((ANA_MID(i) - ANA_MIN(i)) * validNum); // 放大到负4096
-			else as = as * 4096L / ((ANA_MAX(i) - ANA_MID(i)) * validNum); // 放大到正4096
-			asValue[i] = LIMIT(as, -4096, 4096) * (3 - ch*2); // 钳位 调整方向 向右/上为正
-		}
-	}
-	if(ch == 2){
-		PRINT("V: %d	X: %d	Y:%d\n", batVoltage, asValue[0], asValue[1]);
-	}
-}
+static void GetTime(void){ // 时间获取
+// 	static UINT16D THTL0_old = 0;//计时器旧值
+// 	UINT16D THTL0;//计时器16位计数值
+// 	UINT8D incMs;//增加的毫秒数
+// 	THTL0 = (TH0 << 8) | TL0;//读取计时器
+// 	if((THTL0 & 0x0F) < 6){//若疑似发生进位
+// 		TR0 = STOP;//暂停定时器
+// 		THTL0 = (TH0 << 8) | TL0;//重新读取计时器
+// 		TR0 = START;//启动定时器
+// 	}
+// 	incMs = (uint16_t)(THTL0 - THTL0_old) >> 11 /*2000*/;//计算增加的毫秒数
+// //	incMs = (uint16_t)(THTL0 - THTL0_old) / 2000;//计算增加的毫秒数
+// 	Systime += incMs;//系统时间更新
+// 	THTL0_old += (uint16_t)incMs * 2000;//计时器旧值跟进
+// 	//测试结果: /2000*2000:8960  /2000<<11:9174  >>11<<11:9177  >>11*2000:8952
 
-// void EcRead(void){ // 旋钮读取
-// 	ecValue[0] -= (CFG_E_DIR(0) * 2 - 1) * (int8_t)(EC1val); // 编码器计数读取
-// 	EC1val = 0; // 编码器清零
-// 	ecValue[1] -= (CFG_E_DIR(1) * 2 - 1) * (int8_t)(EC2val); // 编码器计数读取
-// 	EC2val = 0; // 编码器清零
-// }
+// 	alkSystime = Systime; // 给ALK授时
+}
 
 uint8_t EC1old = 0, EC2old = 0; // 0~3分别为A↓B0,A↓B1,A↑B0,A↑B1
 uint8_t EC1val = 0, EC2val = 0; // 计数值
@@ -130,44 +128,86 @@ void GPIOA_IRQHandler(void){ // PA中断 用于处理EC2
 		EC2old = ECnew; // 更新记录状态
 	}
 }
+static void EcRead(void){ // 旋钮读取
+	ecValue[0] -= (CFG_E_DIR(0) * 2 - 1) * (int8_t)(EC1val); // 编码器计数读取
+	EC1val = 0; // 编码器清零
+	ecValue[1] -= (CFG_E_DIR(1) * 2 - 1) * (int8_t)(EC2val); // 编码器计数读取
+	EC2val = 0; // 编码器清零
+}
 
-void KeyRead(void){ // 按键读取
+static void AdcRead(uint8_t ts, uint8_t ch){ // 模拟量读取
+	static uint8_t adcValid[3] = {0}; // 有效采样计数
+	static uint16_t adcSum[3] = {0}; // 有效采样加和
+	uint8_t validNum = 0; // 有效采样个数
+	int32_t sum = 0; // 和
+	for(uint8_t i = 0; !ts && i < ADC_REPEAT; i++){ // 前拍 遍历本通道所有采样
+		if(adcBuf[3*i + ch] > 0){ // 若采样有效
+			sum += adcBuf[3*i + ch]; // 求和
+			validNum++; // 计数
+		}
+	}
+	if(validNum){ // 前拍 存在有效采样
+		adcValid[ch] = validNum; // 先储存
+		adcSum[ch] = sum;
+	}
+	else if(ts && (validNum = adcValid[ch])){ // 后拍 存在有效采样
+		sum = adcSum[ch]; // 后加载
+		if(ch == 0){ // 电压通道
+			sum += adcCalib * validNum; // 校正内部偏差
+			if(sum >= 3*512) batVoltage = (sum - 3*512*validNum) * 1050 / (512/2 * validNum); // 计算电池电压(mV)
+		}
+		else{ // 摇杆通道
+			uint8_t i = ch - 1;
+			int32_t as = sum - ANA_MID(i) * validNum; // 移到中位
+			if(as < 0) as = as * 4096L / ((ANA_MID(i) - ANA_MIN(i)) * validNum); // 放大到负4096
+			else as = as * 4096L / ((ANA_MAX(i) - ANA_MID(i)) * validNum); // 放大到正4096
+			asValue[i] = LIMIT(as, -4096, 4096) * (3 - ch*2); // 钳位 调整方向 向右/上为正
+		}
+	}
+}
+
+void IoRead(uint8_t ts){ // 输入读取
 	uint32_t x_word; // 读取后延后做逻辑运算 以作为电平动作延时
 	Y_HIGH_ALL;
 	Y_LOW(1);
 	keyRaw[16] = GET_KE1;	keyRaw[17] = GET_KE2;
 	keyRaw[18] = GET_KA;
-	x_word = READ_X_ALL;
+	if(!ts) GetTime(); // 每次读端口前插入函数作为额外延时
+	else EcRead();
+	x_word = READ_X_ALL; // 读端口 此前需充分延时
 	Y_HIGH(1);
 	Y_LOW(2);
 	keyRaw[0] = !(x_word & X1_PIN);		keyRaw[1] = !(x_word & X2_PIN);
 	keyRaw[2] = !(x_word & X3_PIN);		keyRaw[3] = !(x_word & X4_PIN);
-	x_word = READ_X_ALL;
+	AdcRead(ts, 0);
+	x_word = READ_X_ALL; // 读端口 此前需充分延时
 	Y_HIGH(2);
 	Y_LOW(3);
 	keyRaw[4] = !(x_word & X1_PIN);		keyRaw[5] = !(x_word & X2_PIN);
 	keyRaw[6] = !(x_word & X3_PIN);		keyRaw[7] = !(x_word & X4_PIN);
-	x_word = READ_X_ALL;
+	AdcRead(ts, 1);
+	x_word = READ_X_ALL; // 读端口 此前需充分延时
 	Y_HIGH(3);
 	Y_LOW(4);
 	keyRaw[8] = !(x_word & X1_PIN);		keyRaw[9] = !(x_word & X2_PIN);
 	keyRaw[10] = !(x_word & X3_PIN);	keyRaw[11] = !(x_word & X4_PIN);
-	x_word = READ_X_ALL;
+	AdcRead(ts, 2);
+	x_word = READ_X_ALL; // 读端口 此前需充分延时
 	Y_HIGH_ALL;
 	keyRaw[12] = !(x_word & X1_PIN);	keyRaw[13] = !(x_word & X2_PIN);
 	keyRaw[14] = !(x_word & X3_PIN);	keyRaw[15] = !(x_word & X4_PIN);
 
 
 	// 测试代码!!!
-	// uint32_t testCycle = 65000, testPwm = 0;
-	// for(int i = 0; i < 16+3; i++){
-	// 	if(keyRaw[i]){PRINT("key:%d ", i);
-	// 		testCycle = 65000 / (i + 1);
-	// 		testPwm = 300;
-	// 	}
-	// }if(testPwm)PRINT("\n");
-	// BUZZ_CYCLE = testCycle;
-	// BUZZ_DUTY = testPwm;
+	uint32_t testCycle = 65000, testPwm = 0;
+	for(int i = 0; i < 16+3; i++){
+		if(keyRaw[i]){PRINT("K%d ", i);
+			testCycle = 65000 / (i + 1);
+			testPwm = 300;
+		}
+	}if(testPwm)PRINT("\n");
+	BUZZ_CYCLE = testCycle;
+	BUZZ_DUTY = testPwm;
 	// 测试代码!!!
 	EC2freq = 1;
 	static uint8_t EC1valOld = 0, EC2valOld = 0;
@@ -175,9 +215,12 @@ void KeyRead(void){ // 按键读取
 		EC1valOld = EC1val; EC2valOld = EC2val;
 		PRINT("EC:%d %d\n", EC1val, EC2val);
 	}
+	if(ts == 1){
+		PRINT("V: %d	X: %d	Y:%d\n", batVoltage, asValue[0], asValue[1]);
+	}
 }
 
-void KeyFilter(uint8_t ts){//按键滤波
+void KeyDebounce(uint8_t ts){ // 按键消抖
 	uint8_t i;
 	for(i = 0; i < ALK_BUTTON_NUM; i++){
 		if(ts == 2){//若为滤波二阶段
@@ -192,43 +235,23 @@ void KeyFilter(uint8_t ts){//按键滤波
 	}
 }
 
-// void KeyTurn(void){//按键旋转映射
-// 	uint8_t i;
-// 	memcpy(keyOld, keyNow, ALK_BUTTON_NUM);//存储旧值
+void KeyTurn(void){ // 按键旋转映射
+	memcpy(keyOld, keyNow, ALK_BUTTON_NUM); // 存储旧值
 	
-// 	if(CFG_KB_DIR == 0){//正常方向
-// 		memcpy(keyNow, keyFlt, 16);
-// 	}
-// 	else if(CFG_KB_DIR == 1){//右旋90度
-// 		for(i = 0; i < 16; i++) keyNow[i] = keyFlt[TURN_R90[i]];
-// 	}
-// 	else if(CFG_KB_DIR == 2){//旋转180度
-// 		for(i = 0; i < 16; i++) keyNow[i] = keyFlt[16 - i];
-// 	}
-// 	else if(CFG_KB_DIR == 3){//左旋90度
-// 		for(i = 0; i < 16; i++) keyNow[i] = keyFlt[TURN_L90[i]];
-// 	}
-// 	memcpy(keyNow + 16, keyFlt + 16, 3);//摇杆旋钮按键直接拷贝
-// }
-
-// void GetTime(void){//时间获取
-// 	static UINT16D THTL0_old = 0;//计时器旧值
-// 	UINT16D THTL0;//计时器16位计数值
-// 	UINT8D incMs;//增加的毫秒数
-// 	THTL0 = (TH0 << 8) | TL0;//读取计时器
-// 	if((THTL0 & 0x0F) < 6){//若疑似发生进位
-// 		TR0 = STOP;//暂停定时器
-// 		THTL0 = (TH0 << 8) | TL0;//重新读取计时器
-// 		TR0 = START;//启动定时器
-// 	}
-// 	incMs = (uint16_t)(THTL0 - THTL0_old) >> 11 /*2000*/;//计算增加的毫秒数
-// //	incMs = (uint16_t)(THTL0 - THTL0_old) / 2000;//计算增加的毫秒数
-// 	Systime += incMs;//系统时间更新
-// 	THTL0_old += (uint16_t)incMs * 2000;//计时器旧值跟进
-// 	//测试结果: /2000*2000:8960  /2000<<11:9174  >>11<<11:9177  >>11*2000:8952
-
-// 	alkSystime = Systime; // 给ALK授时
-// }
+	if(CFG_KB_DIR == 0){ // 正常方向
+		memcpy(keyNow, keyFlt, 16);
+	}
+	else if(CFG_KB_DIR == 1){ // 右旋90度
+		for(uint8_t i = 0; i < 16; i++) keyNow[i] = keyFlt[TURN_R90[i]];
+	}
+	else if(CFG_KB_DIR == 2){ // 旋转180度
+		for(uint8_t i = 0; i < 16; i++) keyNow[i] = keyFlt[16 - i];
+	}
+	else if(CFG_KB_DIR == 3){ // 左旋90度
+		for(uint8_t i = 0; i < 16; i++) keyNow[i] = keyFlt[TURN_L90[i]];
+	}
+	memcpy(keyNow + 16, keyFlt + 16, 3); // 摇杆旋钮按键直接拷贝
+}
 
 // static UINT16C TONE_TIM[] = {//声调定时器计数值表
 // 	15296,14421,13611,12864,12139,11456,10816,10197,9621,9088,8576,8107,
@@ -369,9 +392,9 @@ void KeyFilter(uint8_t ts){//按键滤波
 // //	mDelaymS(10);
 // }
 
-// void MultiFunc(void){ // 功能集合函数
-// 	// PrintTest(); // 测试代码
-// 	KeyTurn(); // 按键旋转映射
+void MultiFunc(void){ // 功能集合函数
+	// PrintTest(); // 测试代码
+	KeyTurn(); // 按键旋转映射
 	
 // 	if(FillReport() == 1){ // 报文填写 若返回蜂鸣器模式
 // 		ClearKeyRGB(); // 清除键盘RGB
@@ -393,7 +416,7 @@ void KeyFilter(uint8_t ts){//按键滤波
 // //	else PWM_R = 0;
 // //	if(WakeUpEnFlag & 2) PWM_G = 100;
 // //	else PWM_G = 0;
-// }
+}
 
 
 

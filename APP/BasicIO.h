@@ -88,16 +88,14 @@ extern int16_t adcCalib; // ADC校正值 测试代码
 
 
 // void ArrayInit(void);//数组初始化
-void AdcRead(uint8_t ch); // 模拟量读取
-// void EcRead(void); // 旋钮读取
-void KeyRead(void); // 按键读取
-// void KeyFilter(uint8_t ts);//按键滤波
+void IoRead(uint8_t ts); // 输入读取
+void KeyDebounce(uint8_t ts); // 按键消抖
 
 // void GetTime(void);//时间获取
 
 // void BuzzHandle(void);//蜂鸣器处理
 
-// void MultiFunc(void);//功能集合函数
+void MultiFunc(void); // 功能集合函数
 
 
 #endif

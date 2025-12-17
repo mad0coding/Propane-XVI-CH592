@@ -35,30 +35,8 @@ __HIGH_CODE
 __attribute__((noinline))
 void Main_Circulation()
 {
-	while(1)
-	{
+	while(1){
 		TMOS_SystemProcess();
-		// 测试代码!!!
-		// if(GET_KE1){
-		// 	BUZZ_CYCLE = 65000;
-		// 	BUZZ_PWM = 600;
-		// }
-		// else if(GET_KE2){
-		// 	BUZZ_CYCLE = 6500*3;
-		// 	BUZZ_PWM = 600;
-		// }
-		// else if(GET_KA){
-		// 	BUZZ_CYCLE = 6500;
-		// 	BUZZ_PWM = 600;
-		// }
-		// else BUZZ_PWM = 0;
-		KeyRead();
-		// DelayMs(1);
-		// PRINT("%s\n", VER_LIB);
-		// BASIC_GATE_ON;
-		// DelayMs(1);
-		// BASIC_GATE_OFF;
-		// DelayMs(1);
 	}
 }
 
@@ -182,19 +160,15 @@ int main(void)
 	ADC_StartAutoDMA(); // DMA启动
 
 	while(1){
-		// int32_t x = 0, y = 0;
-		// for(uint8_t i = 0; i < 16; i++){
-		// 	x += adcBuf[3*i + 1];
-		// 	y += adcBuf[3*i + 2];
-		// }
-		// PRINT("X: %d	Y: %d\n", x, y);
-		// x = (x + (adcCalib - 2341)*16) * 4095 / 805/16;
-		// y = (y + (adcCalib - 2341)*16) * 4095 / 805/16;
-		// PRINT("X: %d	Y: %d\n", x, y);
-		AdcRead(0);
-		AdcRead(1);
-		AdcRead(2);
-		DelayMs(10);
+		IoRead(0);
+		KeyDebounce(0);
+		WsWrite(1+16);
+		IoRead(1);
+		KeyDebounce(1);
+
+		MultiFunc();
+
+		DelayMs(1);
 	}
 
 	PRINT("%s\n", VER_LIB);
