@@ -58,6 +58,9 @@
 #define ANA_MAX(i)		Adc_Set_Mid[2 + (i)]
 #define ANA_MIN(i)		Adc_Set_Mid[4 + (i)]
 
+#define TIMER_MAX   FREQ_SYS // 定时器计数上限
+#define TIMER_CNT   R32_TMR0_COUNT // 定时器计数值
+
 //时间监测 测试代码
 #define TICK_SOURSE			((TH0 << 8) | TL0)
 #define TICK_START(t)		do{ tickStart = (t); }while(0)
@@ -71,7 +74,7 @@ extern int16_t adcCalib; // ADC校正值 测试代码
 
 // extern UINT16D tickStart, tickEnd, tickDif;
 
-// extern uint32_t Systime;//系统时间
+extern uint32_t Systime; // 系统时间
 
 // extern UINT16D TONE_TIMValue;//声调定时器计数值
 // extern UINT16D buzzTimVol;//声调定时器延时值

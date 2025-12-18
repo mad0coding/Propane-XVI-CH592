@@ -150,7 +150,6 @@ int main(void)
 
 	ADC_ExtSingleChSampInit(SampleFreq_3_2, ADC_PGA_1_4); // 3.2M时钟(采样率约为其1/18) 1/4增益
 	adcCalib = ADC_DataCalib_Rough(); // 检测ADC内部偏差
-
 	ADC_ChannelCfg(ADC_CH_V); // SCAN_CH0
 	R32_ADC_SCAN_CFG1 = ADC_CH_X | (ADC_CH_Y << 4); // SCAN_CH1 SCAN_CH2
 	R32_ADC_SCAN_CFG2 = RB_ADC_IF_SCAN_END | RB_ADC_SCAN_SEL | ((3 - 1) << 16); // 清结束标志 选ADC而非TKEY 3个通道
@@ -158,6 +157,10 @@ int main(void)
 	R8_ADC_CONVERT = 0; // 清ADC转换完成标志
 	ADC_DMACfg(ENABLE, (uint32_t)&adcBuf[0], (uint32_t)&adcBuf + sizeof(adcBuf), ADC_Mode_LOOP); // 循环DMA配置
 	ADC_StartAutoDMA(); // DMA启动
+
+	R32_TMR0_CNT_END = TIMER_MAX; // 定时器计数上限
+	R8_TMR0_CTRL_MOD = RB_TMR_ALL_CLEAR; // 定时器各标志清零
+	R8_TMR0_CTRL_MOD = RB_TMR_COUNT_EN; // 使能计数
 
 	while(1){
 		IoRead(0);
@@ -168,11 +171,17 @@ int main(void)
 
 		MultiFunc();
 
-		DelayMs(1);
+		// DelayMs(1);
+		#define DT	(1000*60)
+		static int32_t oldTime = -DT;
+		if(Systime - oldTime >= DT){
+			oldTime += DT;
+			PRINT("t=%d\n", Systime);
+		}
 	}
 
 	PRINT("%s\n", VER_LIB);
-	if(1*0){
+	if(1){
 		CH59x_BLEInit();
 		HAL_Init();
 		GAPRole_PeripheralInit();
@@ -180,6 +189,11 @@ int main(void)
 		HidEmu_Init();
 	}
 	USB_Init();
+
+	// SysTick在CH59x_BLEInit中初始化 仅用来获取一次计数作为随机数 但似乎未能正常启动
+	PRINT("CTLR: 0x%08X, SR: 0x%08X\n", SysTick->CTLR, SysTick->SR);
+	PRINT("CMP: %08X %08X, CNT: %08X %08X\n", SysTick->CMP >> 32, SysTick->CMP & 0xFFFFFFFF, 
+												SysTick->CNT >> 32, SysTick->CNT & 0xFFFFFFFF);
 	
 	Main_Circulation();
 }
