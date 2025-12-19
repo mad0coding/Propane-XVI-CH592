@@ -1,29 +1,13 @@
 
 #include "BasicIO.h"
 
+#include "ALK_If.h"
+#include "ALK_Func.h"
+
 
 // 以下为 测试代码
-#define ALK_BUTTON_NUM 	(16+1+2) // 测试代码!!!
 #define CFG_E_DIR(i)	(!(i))
 #define CFG_KB_DIR		1
-#define ALK_U8C			const uint8_t
-#define LIMIT(_X, _min, _max)   (MIN(MAX(_X, _min), _max))
-#define MIN(_X, _Y)             ((_X) < (_Y) ? (_X) : (_Y))
-#define MAX(_X, _Y)             ((_X) > (_Y) ? (_X) : (_Y))
-#define ABS(_X)                 ((_X) > 0 ? (_X) : (-(_X)))
-#define SIGN(_X)                (((_X)<0) ? (-1) : (((_X)>0) ? 1 : 0))
-int16_t asValue[2];
-uint8_t ecValue[2];
-uint8_t keyOld[ALK_BUTTON_NUM], keyNow[ALK_BUTTON_NUM];
-ALK_U8C TURN_L90[16] = {3,	7,	11,	15,
-						2,	6,	10,	14,
-						1,	5,	9,	13,
-						0,	4,	8,	12}; // 左旋按键映射矩阵
-ALK_U8C TURN_R90[16] = {12,	8,	4,	0,
-						13,	9,	5,	1,
-						14,	10,	6,	2,
-						15,	11,	7,	3}; // 右旋按键映射矩阵
-
 // 以上为 测试代码
 
 uint32_t Systime = 0; // 系统时间
@@ -84,7 +68,7 @@ static void GetTime(void){ // 时间获取
 	cntOld += incMs * (TIMER_MAX / 1000); // 计时器旧值跟进
 	if(cntOld >= TIMER_MAX) cntOld -= TIMER_MAX; // 旧值溢出
 
-// 	alkSystime = Systime; // 给ALK授时
+	alkSystime = Systime; // 给ALK授时
 }
 
 uint8_t EC1old = 0, EC2old = 0; // 0~3分别为A↓B0,A↓B1,A↑B0,A↑B1
@@ -192,26 +176,26 @@ void IoRead(uint8_t ts){ // 输入读取
 	keyRaw[14] = !(x_word & X3_PIN);	keyRaw[15] = !(x_word & X4_PIN);
 
 
-	// // 测试代码!!!
-	// uint32_t testCycle = 65000, testPwm = 0;
-	// for(int i = 0; i < 16+3; i++){
-	// 	if(keyRaw[i]){PRINT("K%d ", i);
-	// 		testCycle = 65000 / (i + 1);
-	// 		testPwm = 300;
-	// 	}
-	// }if(testPwm)PRINT("\n");
-	// BUZZ_CYCLE = testCycle;
-	// BUZZ_DUTY = testPwm;
-	// // 测试代码!!!
-	// EC2freq = 1;
-	// static uint8_t EC1valOld = 0, EC2valOld = 0;
-	// if(EC1valOld != EC1val || EC2valOld != EC2val){
-	// 	EC1valOld = EC1val; EC2valOld = EC2val;
-	// 	PRINT("EC:%d %d\n", EC1val, EC2val);
-	// }
-	// if(ts == 1){
-	// 	PRINT("V: %d	X: %d	Y:%d\n", batVoltage, asValue[0], asValue[1]);
-	// }
+	// 测试代码!!!
+	uint32_t testCycle = 65000, testPwm = 0;
+	for(int i = 0; i < 16+3; i++){
+		if(keyRaw[i]){PRINT("K%d ", i);
+			testCycle = 65000 / (i + 1);
+			testPwm = 300;
+		}
+	}if(testPwm)PRINT("\n");
+	BUZZ_CYCLE = testCycle;
+	BUZZ_DUTY = testPwm;
+	// 测试代码!!!
+	EC2freq = 1;
+	static uint8_t EC1valOld = 0, EC2valOld = 0;
+	if(EC1valOld != EC1val || EC2valOld != EC2val){
+		EC1valOld = EC1val; EC2valOld = EC2val;
+		PRINT("EC:%d %d\n", EC1val, EC2val);
+	}
+	if(ts == 1){
+		PRINT("V: %d	X: %d	Y:%d\n", batVoltage, asValue[0], asValue[1]);
+	}
 }
 
 void KeyDebounce(uint8_t ts){ // 按键消抖

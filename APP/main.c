@@ -64,22 +64,13 @@ int main(void)
 	R8_UART1_DIV = 1;
 	R8_UART1_FCR = (2 << 6) | RB_FCR_TX_FIFO_CLR | RB_FCR_RX_FIFO_CLR | RB_FCR_FIFO_EN; // FIFO打开
 	R8_UART1_LCR = RB_LCR_WORD_SZ; // 8bit数据
-	R8_UART1_IER = RB_IER_TXD_EN; // 使能输出
+	// R8_UART1_IER = RB_IER_TXD_EN; // 使能输出
 #endif
 
 	PWMX_CLKCfg(7); // 预分频 Fbase = Fsys/7
 	PWMX_16bit_CycleCfg(65000-1); // 16位数据宽度 Ncyc = RB_PWM_CYC_VALUE + 1
 	PWMX_16bit_ACTOUT(CH_PWM9, 0, High_Level, ENABLE); // PWM9 - 0%占空比
 	GPIOB_ModeCfg(GPIO_Pin_7, GPIO_ModeOut_PP_20mA); // BUZZ
-
-	// GPIOB_ModeCfg(GPIO_Pin_6, GPIO_ModeOut_PP_5mA);		// X1
-	// GPIOB_ModeCfg(GPIO_Pin_0, GPIO_ModeOut_PP_5mA);		// X2
-	// GPIOB_ModeCfg(GPIO_Pin_15, GPIO_ModeOut_PP_5mA);	// X3
-	// GPIOB_ModeCfg(GPIO_Pin_14, GPIO_ModeOut_PP_5mA);	// X4
-	// GPIOA_ModeCfg(GPIO_Pin_6, GPIO_ModeIN_PD);	// Y1
-	// GPIOA_ModeCfg(GPIO_Pin_7, GPIO_ModeIN_PD);	// Y2
-	// GPIOA_ModeCfg(GPIO_Pin_8, GPIO_ModeIN_PD);	// Y3
-	// GPIOA_ModeCfg(GPIO_Pin_9, GPIO_ModeIN_PD);	// Y4
 
 	GPIOB_ModeCfg(GPIO_Pin_6, GPIO_ModeIN_PU);	// X1
 	GPIOB_ModeCfg(GPIO_Pin_0, GPIO_ModeIN_PU);	// X2
@@ -171,8 +162,8 @@ int main(void)
 
 		MultiFunc();
 
-		// DelayMs(1);
-		#define DT	(1000*60)
+		DelayMs(1);
+		#define DT	(1000)
 		static int32_t oldTime = -DT;
 		if(Systime - oldTime >= DT){
 			oldTime += DT;
@@ -189,11 +180,6 @@ int main(void)
 		HidEmu_Init();
 	}
 	USB_Init();
-
-	// SysTick在CH59x_BLEInit中初始化 仅用来获取一次计数作为随机数 但似乎未能正常启动
-	PRINT("CTLR: 0x%08X, SR: 0x%08X\n", SysTick->CTLR, SysTick->SR);
-	PRINT("CMP: %08X %08X, CNT: %08X %08X\n", SysTick->CMP >> 32, SysTick->CMP & 0xFFFFFFFF, 
-												SysTick->CNT >> 32, SysTick->CNT & 0xFFFFFFFF);
 	
 	Main_Circulation();
 }

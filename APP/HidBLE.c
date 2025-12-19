@@ -16,6 +16,8 @@
 #include "hiddev.h"
 #include "HidBLE.h"
 
+#include "ALK_Func.h"
+
 /*********************************************************************
  * MACROS
  */
@@ -333,20 +335,20 @@ static void hidEmu_ProcessTMOSMsg(tmos_event_hdr_t *pMsg)
 	}
 }
 
-uint8_t KeyBrd_data[/*KB_LEN*/HID_KEYBOARD_IN_RPT_LEN] = {1,0,0,0};//编号1,功能键,保留0,其他按键
-//功能键:bit7-bit0分别为为右win alt shift ctrl,左win alt shift ctrl
+// uint8_t KeyBrd_data[/*KB_LEN*/HID_KEYBOARD_IN_RPT_LEN] = {1,0,0,0};//编号1,功能键,保留0,其他按键
+// //功能键:bit7-bit0分别为为右win alt shift ctrl,左win alt shift ctrl
 
-uint8_t Mouse_data[5] = {2,0,0,0,0};//编号2,功能键,x,y,滚轮
-//功能键:bit0为左键,bit1为右键,bit2为中键,bit6为x是否溢出,bit7为y是否溢出
+// uint8_t Mouse_data[5] = {2,0,0,0,0};//编号2,功能键,x,y,滚轮
+// //功能键:bit0为左键,bit1为右键,bit2为中键,bit6为x是否溢出,bit7为y是否溢出
 
-uint8_t Point_data[7] = {3,0x10,1,0,0,0,0};//编号3,功能键,id,x_L,x_H,y_L,y_H
-//功能键:bit0为Tip Switch,bit1为Barrel Switch,bit2为Invert,bit3为Eraser Switch,bit4为In Range
+// uint8_t Point_data[7] = {3,0x10,1,0,0,0,0};//编号3,功能键,id,x_L,x_H,y_L,y_H
+// //功能键:bit0为Tip Switch,bit1为Barrel Switch,bit2为Invert,bit3为Eraser Switch,bit4为In Range
 
-uint8_t Vol_data[2] = {4,0};//编号4,功能键
-//功能键:bit0音量加,bit1音量减,bit2静音,bit3播放暂停
+// uint8_t Vol_data[2] = {4,0};//编号4,功能键
+// //功能键:bit0音量加,bit1音量减,bit2静音,bit3播放暂停
 
-uint8_t Dial_data[3] = {5,0,0};//编号5,功能键+dial_L,dial_H
-//功能键:bit0按键,bit1~7为轮盘低7bit
+// uint8_t Dial_data[3] = {5,0,0};//编号5,功能键+dial_L,dial_H
+// //功能键:bit0按键,bit1~7为轮盘低7bit
 
 /*********************************************************************
  * @fn      hidEmuSendKbdReport
