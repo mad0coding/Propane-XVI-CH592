@@ -64,7 +64,7 @@ int main(void)
 	R8_UART1_DIV = 1;
 	R8_UART1_FCR = (2 << 6) | RB_FCR_TX_FIFO_CLR | RB_FCR_RX_FIFO_CLR | RB_FCR_FIFO_EN; // FIFO打开
 	R8_UART1_LCR = RB_LCR_WORD_SZ; // 8bit数据
-	// R8_UART1_IER = RB_IER_TXD_EN; // 使能输出
+	R8_UART1_IER = RB_IER_TXD_EN; // 使能输出
 #endif
 
 	PWMX_CLKCfg(7); // 预分频 Fbase = Fsys/7
@@ -154,21 +154,21 @@ int main(void)
 	R8_TMR0_CTRL_MOD = RB_TMR_COUNT_EN; // 使能计数
 
 	while(1){
-		IoRead(0);
-		KeyDebounce(0);
-		WsWrite(1+16);
-		IoRead(1);
-		KeyDebounce(1);
+		// IoRead(0);
+		// KeyDebounce(0);
+		// WsWrite(1+16);
+		// IoRead(1);
+		// KeyDebounce(1);
 
-		MultiFunc();
+		// MultiFunc();
 
-		DelayMs(1);
-		#define DT	(1000)
-		static int32_t oldTime = -DT;
-		if(Systime - oldTime >= DT){
-			oldTime += DT;
-			PRINT("t=%d\n", Systime);
-		}
+		// DelayMs(1);
+		// #define DT	(1000)
+		// static int32_t oldTime = -DT;
+		// if(Systime - oldTime >= DT){
+		// 	oldTime += DT;
+		// 	PRINT("t=%d\n", Systime);
+		// }
 	}
 
 	PRINT("%s\n", VER_LIB);

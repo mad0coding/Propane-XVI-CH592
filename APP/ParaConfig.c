@@ -87,32 +87,27 @@ void AsyncHandle(uint8_t flag){//异步处理
 	// }
 }
 
-uint8_t ParaWrite(uint16_t addr, uint8_t *buf, uint8_t num){//参数写入
-// 	uint16_t i;
+uint8_t ParaWrite(uint32_t addr, uint8_t *buf, uint16_t len){ // 参数写入
+	// buf应4字节对齐且至少4K长度 数据不得跨4k块 数据长度为4字节倍数
+	uint32_t addr4K = addr & 0xFFFFF000; // 4K对齐地址
+	uint16_t offset = addr - addr4K; // 相对4K对齐地址的偏移
+
+	// 暂时省略
+	// if(offset > 0) memmove(buf + offset, buf, len); // buf内数据移动
+
+	if(offset > 0) memcpy(buf, (uint8_t*)addr4K, offset); // 拷贝4k块头部以保留
+	if(offset + len < 4096) memcpy(buf + offset + len, (uint8_t*)addr + len, 4096 - offset - len); // 拷贝4k块尾部以保留
 	
-// 	Flash_Op_Check_Byte1 = DEF_FLASH_OP_CHECK1;//保护检查标志置位
-// 	Flash_Op_Check_Byte2 = DEF_FLASH_OP_CHECK2;
-	
-// 	for(i = 0; i < num; i++){
-// 		if(FlashErasePage(addr + i * 64)){//若擦除失败
-// 			mDelaymS(1);
-// 			FlashErasePage(addr + i * 64);//再次擦除
-// 		}
-// 		if(FlashProgPage(addr + i * 64, buf + i * 64, 64)){//若编程失败
-// 			mDelaymS(1);
-// 			FlashProgPage(addr + i * 64, buf + i * 64, 64);//再次编程
-// 		}
-// 	}
-	
-// 	Flash_Op_Check_Byte1 = 0;//保护检查标志复位
-// 	Flash_Op_Check_Byte2 = 0;
-	
-// //	if(!KP_E1) buf[63]++;//若按下旋钮1则错误注入 测试代码！！！！！！！！！！
-	
-// 	for(i = 0; i < num * 64; i++){//数据正确性检验
-// 		if(*(PUINT8C)(addr + i) != buf[i]) return 1;//数据错误
-// 	}
-	return 0;
+	if(FLASH_ROM_ERASE(addr4K, 4096)){ // 若擦除失败
+		DelayMs(1);
+		FLASH_ROM_ERASE(addr4K, 4096); // 再次擦除
+	}
+	if(FLASH_ROM_WRITE(addr4K, buf, 4096)){ // 若编程失败
+		DelayMs(1);
+		FLASH_ROM_WRITE(addr4K, buf, 4096); // 再次编程
+	}
+	if(FLASH_ROM_VERIFY(addr4K, buf, 4096)) return 1; // 数据错误
+	return 0; // 正确写入
 }
 
 void ParaLoad(void){ // 参数读取
@@ -122,8 +117,21 @@ void ParaLoad(void){ // 参数读取
 
 	// 测试代码!!!
 	FlashBuf[0] = 0; // 测试代码!!!
+	memset(FlashBuf, 0, 4096);
 	// uint8_t s = FLASH_ROM_ERASE(4096*0, 4096*1);
 	// PRINT("FLASH_ROM_ERASE=%02x\n", s);while(1);
+
+	uint16_t printLen = 4096;
+	uint32_t printAddr = 1024*(448-16);
+	// FLASH_ROM_WRITE(printAddr, FlashBuf, 1024+4+1);
+	// FLASH_ROM_ERASE(printAddr+32, 1);
+	// uint8_t ret = ParaWrite(printAddr, FlashBuf, 4);
+	// PRINT("ret=%d\n", ret);
+	for(uint16_t i = 0; i < printLen; i++){
+		if(i % 32 == 0) PRINT("\n");
+		PRINT("%02X ", *(uint8_t*)(printAddr + i));
+	}
+	PRINT("\n");
 }
 
 void GlobalParaLoad(void){//全局参数读取
