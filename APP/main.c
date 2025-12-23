@@ -153,6 +153,105 @@ int main(void)
 	R8_TMR0_CTRL_MOD = RB_TMR_ALL_CLEAR; // 定时器各标志清零
 	R8_TMR0_CTRL_MOD = RB_TMR_COUNT_EN; // 使能计数
 
+	// 测试结果
+	/*
+	len    memcpy  0       1       2   tmos      0       1      2
+	RAM to RAM
+	l=    1 t=    200     155     130 tmos=     90      81      81
+	l=    2 t=    243     199     173 tmos=    101      92      94
+	l=    4 t=    314     268     261 tmos=    123     114     113
+	l=   10 t=    407     551     543 tmos=    186     178     178
+	l=   20 t=    490     991     982 tmos=    284     278     280
+	l=   32 t=    601    1517    1511 tmos=    404     400     400
+	l=   64 t=    731    2920    2916 tmos=    724     718     718 // 以上TMOS一直优势
+	l=  100 t=    906    4497    4494 tmos=   1087    1078    1078 // 以下对齐情况TMOS劣势
+	l=  256 t=   1472   11324   11324 tmos=   2649    2644    2642
+	l=  512 t=   2632   22551   22578 tmos=   5212    5206    5211
+	l= 1024 t=   4835   45004   45013 tmos=  10341   10334   10332
+	l= 2048 t=   9306   89912   90010 tmos=  20594   20588   20589 // 非4字节对齐情况TMOS始终优势
+	ROM to RAM
+	l=    1 t=    226     180     180 tmos=    103      97      97
+	l=    2 t=    301     255     236 tmos=    133     124     124
+	l=    4 t=    341     386     386 tmos=    187     164     160
+	l=   10 t=    527     855     855 tmos=    312     304     304
+	l=   20 t=    622    1605    1605 tmos=    536     513     513
+	l=   32 t=    847    2505    2505 tmos=    797     774     774 // 以上TMOS一直优势
+	l=   64 t=   1136    4907    4905 tmos=   1493    1470    1470 // 以下对齐情况TMOS劣势
+	l=  100 t=   1502    7605    7605 tmos=   2282    2253    2253
+	l=  256 t=   2816   19305   19308 tmos=   5668    5648    5646
+	l=  512 t=   5346   38509   38505 tmos=  11242   11213   11215
+	l= 1024 t=  10306   76905   76905 tmos=  22381   22352   22356
+	l= 2048 t=  20243  153705  153705 tmos=  44657   44626   44632 // 非4字节对齐情况TMOS始终优势
+	*/
+
+	uint16_t lenVals[] = {1,2,4,10,20,32,64,100,256,512,1024,2048};
+	PRINT("RAM to RAM\n");
+	for(uint8_t i = 0; i < sizeof(lenVals)/2; i++){
+		uint16_t len = lenVals[i];
+		TICK_START(TICK_SOURSE);
+		memcpy(FlashBuf, FlashBuf + 2048, len);
+		TICK_END(TICK_SOURSE);
+		PRINT("l=%5d t=%7d ", len, tickDif);
+
+		TICK_START(TICK_SOURSE);
+		memcpy(FlashBuf, FlashBuf + 2048 + 1, len);
+		TICK_END(TICK_SOURSE);
+		PRINT("%7d ", tickDif);
+
+		TICK_START(TICK_SOURSE);
+		memcpy(FlashBuf, FlashBuf + 2048 + 2, len);
+		TICK_END(TICK_SOURSE);
+		PRINT("%7d ", tickDif);
+
+		TICK_START(TICK_SOURSE);
+		tmos_memcpy(FlashBuf, FlashBuf + 2048, len);
+		TICK_END(TICK_SOURSE);
+		PRINT("tmos=%7d ", tickDif);
+
+		TICK_START(TICK_SOURSE);
+		tmos_memcpy(FlashBuf, FlashBuf + 2048 + 1, len);
+		TICK_END(TICK_SOURSE);
+		PRINT("%7d ", tickDif);
+
+		TICK_START(TICK_SOURSE);
+		tmos_memcpy(FlashBuf, FlashBuf + 2048 + 2, len);
+		TICK_END(TICK_SOURSE);
+		PRINT("%7d\n", tickDif);
+	}
+	PRINT("ROM to RAM\n");
+	for(uint8_t i = 0; i < sizeof(lenVals)/2; i++){
+		uint16_t len = lenVals[i];
+		TICK_START(TICK_SOURSE);
+		memcpy(FlashBuf, (const uint8_t*)(1024*400 + 0), len);
+		TICK_END(TICK_SOURSE);
+		PRINT("l=%5d t=%7d ", len, tickDif);
+
+		TICK_START(TICK_SOURSE);
+		memcpy(FlashBuf, (const uint8_t*)(1024*400 + 1), len);
+		TICK_END(TICK_SOURSE);
+		PRINT("%7d ", tickDif);
+
+		TICK_START(TICK_SOURSE);
+		memcpy(FlashBuf, (const uint8_t*)(1024*400 + 2), len);
+		TICK_END(TICK_SOURSE);
+		PRINT("%7d ", tickDif);
+
+		TICK_START(TICK_SOURSE);
+		tmos_memcpy(FlashBuf, (const uint8_t*)(1024*400 + 0), len);
+		TICK_END(TICK_SOURSE);
+		PRINT("tmos=%7d ", tickDif);
+
+		TICK_START(TICK_SOURSE);
+		tmos_memcpy(FlashBuf, (const uint8_t*)(1024*400 + 1), len);
+		TICK_END(TICK_SOURSE);
+		PRINT("%7d ", tickDif);
+
+		TICK_START(TICK_SOURSE);
+		tmos_memcpy(FlashBuf, (const uint8_t*)(1024*400 + 2), len);
+		TICK_END(TICK_SOURSE);
+		PRINT("%7d\n", tickDif);
+	}
+	
 	while(1){
 		// IoRead(0);
 		// KeyDebounce(0);

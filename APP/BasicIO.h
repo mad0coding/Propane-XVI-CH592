@@ -61,18 +61,16 @@
 #define TIMER_MAX   FREQ_SYS // 定时器计数上限
 #define TIMER_CNT   R32_TMR0_COUNT // 定时器计数值
 
-//时间监测 测试代码
-#define TICK_SOURSE			((TH0 << 8) | TL0)
+// 时间监测
+#define TICK_SOURSE			TIMER_CNT // 计时时钟源
 #define TICK_START(t)		do{ tickStart = (t); }while(0)
 #define TICK_END(t)			do{ tickEnd = (t); tickDif = tickEnd - tickStart; }while(0)
 #define TICK_END_TH(t, th)	do{ tickEnd = (t) - tickStart; if(tickEnd > th) tickDif = tickEnd; }while(0)
 
+extern uint32_t tickStart, tickEnd, tickDif; // 时间监测
 
 extern __attribute__((aligned(4))) uint16_t adcBuf[3*16]; // ADC DMA缓存 测试代码
 extern int16_t adcCalib; // ADC校正值 测试代码
-
-
-// extern UINT16D tickStart, tickEnd, tickDif;
 
 extern uint32_t Systime; // 系统时间
 

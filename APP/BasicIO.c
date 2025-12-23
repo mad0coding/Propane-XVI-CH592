@@ -10,6 +10,8 @@
 #define CFG_KB_DIR		1
 // 以上为 测试代码
 
+uint32_t tickStart = 0, tickEnd = 0, tickDif = 0; // 时间监测
+
 uint32_t Systime = 0; // 系统时间
 
 // uint8_t debugBuf[64];
@@ -343,19 +345,6 @@ void KeyTurn(void){ // 按键旋转映射
 	
 // 	morse_key = 0; // 清除按键记录
 // }
-
-// //时间监测结果	单位0.5us	版本V1.0.1.35
-// //GetTime()		13~14
-// //AdcRead()		13~14
-// //keyRead()		23~24
-// //KeyFilter(1)	69~70
-// //KeyFilter(2)	156~161
-// //KeyTurn()		133~134
-// //WsWrite16()	2142~2462(全0~全255)
-// //FillReport()	909~991~1700(空~常态~全按)
-// //SysRGB()		96~112~140(空~常态~切换)
-// //KeyRGB(0)		1880~2308~3756~5426~10586(空~定色~流水~呼吸~变色)
-// UINT16D tickStart = 0, tickEnd = 0, tickDif = 0; // 时间监测
 
 // static void PrintTest(void){ // 打印输出
 // 	static uint32_t printTime = 0;

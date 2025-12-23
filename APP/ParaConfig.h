@@ -36,7 +36,7 @@
 // #define GLOBb_EC_FREQ2		((GLOB_EC_FREQ >> 1) & 1)//二号旋钮倍频
 
 
-// extern UINT8X FlashBuf[512];//配置缓存数组
+extern uint8_t FlashBuf[]; // 配置缓存数组
 
 
 void AsyncHandle(uint8_t flag);//异步处理

@@ -127,11 +127,11 @@ void ParaLoad(void){ // 参数读取
 	// FLASH_ROM_ERASE(printAddr+32, 1);
 	// uint8_t ret = ParaWrite(printAddr, FlashBuf, 4);
 	// PRINT("ret=%d\n", ret);
-	for(uint16_t i = 0; i < printLen; i++){
-		if(i % 32 == 0) PRINT("\n");
-		PRINT("%02X ", *(uint8_t*)(printAddr + i));
-	}
-	PRINT("\n");
+	// for(uint16_t i = 0; i < printLen; i++){
+	// 	if(i % 32 == 0) PRINT("\n");
+	// 	PRINT("%02X ", *(uint8_t*)(printAddr + i));
+	// }
+	// PRINT("\n");
 }
 
 void GlobalParaLoad(void){//全局参数读取
