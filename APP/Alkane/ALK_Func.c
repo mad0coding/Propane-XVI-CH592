@@ -2,7 +2,7 @@
 #include "ALK_Func.h"
 
 
-ALK_U8_CFG *DATA_CFG = DATA_CFG_BASE; // 闪存区配置信息指针
+ALK_U8_CFG *DATA_CFG = (ALK_U8_CFG*)DATA_CFG_BASE; // 闪存区配置信息指针
 
 ALK_U8 sysCs = 0; // 总配置选择
 
@@ -12,7 +12,7 @@ ALK_U8 ecValue[ALK_EC_NUM] = {0};	// 旋钮值
 ALK_U8 keyNow[ALK_BUTTON_NUM]; // 应用层按键状态
 ALK_U8 keyOld[ALK_BUTTON_NUM]; // 应用层按键旧值
 
-ALK_U16 keyAddr[ALK_CFG_NUM][ALK_KEY_NUM]; // 每组按键的数据地址
+ALK_ADDR keyAddr[ALK_CFG_NUM][ALK_KEY_NUM]; // 每组按键的数据地址
 static ALK_U16 keyWork[ALK_KEY_NUM] = {0}; // 按键工作用数组
 static ALK_U8 keyFlag[ALK_KEY_NUM] = {0}; // 按键标记用数组
 
@@ -56,7 +56,7 @@ ALK_U32 changeTime = -10000*0; // 配置切换时间
 
 //******************************数据相关******************************//
 ALK_U8 mode3_key = 0; // 按键组按键
-static ALK_U16 mode3_i = 0;//模式3源数据下标(访问mode3_data)
+static ALK_ADDR mode3_i = 0;//模式3源数据下标(访问mode3_data)
 static ALK_U16 mode3_loop_count = 0;//模式3循环计数
 static ALK_U8 mode3_loop_flag = 0;//模式3循环操作标志 bit7:是否结束 bit2:当前有释放沿 bit1~0:未晚于第一释放沿
 static ALK_U8 mode3_gap = 0;//模式3间隔标志

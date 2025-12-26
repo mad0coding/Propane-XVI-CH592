@@ -19,6 +19,8 @@
 //*******************************************************//
 
 //******************** Data type ********************//
+// address
+#define ALK_ADDR		ALK_U32
 // config data type
 #define ALK_U8_CFG		ALK_U8C
 #define ALK_U8_LIGHT	ALK_U8C

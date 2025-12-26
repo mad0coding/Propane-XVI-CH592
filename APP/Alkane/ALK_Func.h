@@ -70,7 +70,7 @@
 #define CFG_DATA_SIZE		512 // 键盘配置数据长度
 
 #define CFG_ADDR_CSC(i)		(DATA_CFG_BASE - (i) * CFG_DATA_SIZE)//配置数据地址 逆序
-#define CFG_DATA_CSC(i)		(DATA_CFG = CFG_ADDR_CSC(i))//配置数据选择
+#define CFG_DATA_CSC(i)		(DATA_CFG = (ALK_U8_CFG*)CFG_ADDR_CSC(i))//配置数据选择
 
 //键盘配置
 #define CFG_THIS		(DATA_CFG)//键盘配置起始
@@ -152,7 +152,7 @@ extern ALK_U8 ecValue[ALK_EC_NUM];		// 旋钮值
 extern ALK_U8 keyNow[ALK_BUTTON_NUM];	// 应用层按键状态
 extern ALK_U8 keyOld[ALK_BUTTON_NUM];	// 应用层按键旧值
 
-extern ALK_U16 keyAddr[ALK_CFG_NUM][ALK_KEY_NUM]; // 每组全部按键的数据地址
+extern ALK_ADDR keyAddr[ALK_CFG_NUM][ALK_KEY_NUM]; // 每组全部按键的数据地址
 
 
 extern ALK_U8 KeyBrd_data[ALK_RPT_L_KEYBRD];	// 键盘报文

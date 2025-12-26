@@ -1,4 +1,8 @@
 eclipse.preferences.version=1
+encoding//APP/Alkane/ALK_Def.h=UTF-8
+encoding//APP/Alkane/ALK_Func.h=UTF-8
+encoding//APP/Alkane/ALK_Rgb.c=UTF-8
+encoding//APP/Alkane/ALK_Rgb.h=UTF-8
 encoding//APP/HidUSB.h=UTF-8
 encoding//APP/main.c=UTF-8
 encoding//Profile/hiddev.c=UTF-8

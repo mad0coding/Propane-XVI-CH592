@@ -29,7 +29,7 @@ ALK_U8 KeyiRemap(ALK_U8 keyi, ALK_U8 oldDir, ALK_U8 newDir){ // 按键位置重�
 
 
 void ParaUpdate(ALK_U8 pos){//参数更新
-	ALK_U16 addr;
+	ALK_ADDR addr;
 	ALK_U8 i;
 	
 	if(pos < ALK_CFG_NUM) addr = DATA_CFG_BASE - pos * CFG_DATA_SIZE;//计算本套配置的起始地址

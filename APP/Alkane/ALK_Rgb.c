@@ -5,7 +5,7 @@
 ALK_U8 rgbHidFlag = 0; // RGB通信标志
 // bit7:新帧标志 bit6~4:模式 bit3~0:预留
 
-ALK_U8_LIGHT *DATA_LIGHT = DATA_LIGHT_BASE; // 闪存区灯效信息指针
+ALK_U8_LIGHT *DATA_LIGHT = (ALK_U8_LIGHT*)DATA_LIGHT_BASE; // 闪存区灯效信息指针
 
 static ALK_U8C LED_CURVE[] = {//LED非线性校正表
 	  0,  0,  0,  0,   0,  0,  0,  0,   0,  0,  0,  0,   0,  0,  0,  0,   0,  0,  0,  0,

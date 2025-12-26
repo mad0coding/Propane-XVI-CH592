@@ -10,7 +10,7 @@
 #define LIGHT_DATA_SIZE		256 // 灯效配置数据长度
 
 #define LIGHT_ADDR_CSC(i)	(DATA_LIGHT_BASE + (i) * LIGHT_DATA_SIZE) // 灯效数据地址 正序
-#define LIGHT_DATA_CSC(i)	(DATA_LIGHT = LIGHT_ADDR_CSC(i)) // 灯效数据选择
+#define LIGHT_DATA_CSC(i)	(DATA_LIGHT = (ALK_U8_LIGHT*)LIGHT_ADDR_CSC(i)) // 灯效数据选择
 
 #define LIGHT_THIS		(DATA_LIGHT)
 
