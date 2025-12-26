@@ -121,17 +121,27 @@ void ParaLoad(void){ // 参数读取
 	// uint8_t s = FLASH_ROM_ERASE(4096*0, 4096*1);
 	// PRINT("FLASH_ROM_ERASE=%02x\n", s);while(1);
 
+	// FLASH擦除结果 A9 BD F9 F3 EEPROM写0结果 16 42 06 2C
+
+	for(uint16_t i = 0; i < 4096; i++){ // FlashBuf为4096字节
+		FlashBuf[i] = i & 0xFF; // 测试数据
+	}
+
 	uint16_t printLen = 4096;
-	uint32_t printAddr = 1024*(448-16);
-	// FLASH_ROM_WRITE(printAddr, FlashBuf, 1024+4+1);
+	uint32_t printAddr = 1024*(448); // DataFlash起始地址
 	// FLASH_ROM_ERASE(printAddr+32, 1);
+	// FLASH_ROM_WRITE(printAddr, FlashBuf, 1024+4+1);
+	FLASH_ROM_ERASE(printAddr, 4096); // 按绝对地址擦4096
+	FLASH_ROM_WRITE(printAddr, FlashBuf, 512); // 按绝对地址写512
+	EEPROM_ERASE(0, 256); // 按DataFlash相对地址擦256
+	// EEPROM_WRITE(printAddr*0+2048, FlashBuf, 1024+4+1);
 	// uint8_t ret = ParaWrite(printAddr, FlashBuf, 4);
 	// PRINT("ret=%d\n", ret);
-	// for(uint16_t i = 0; i < printLen; i++){
-	// 	if(i % 32 == 0) PRINT("\n");
-	// 	PRINT("%02X ", *(uint8_t*)(printAddr + i));
-	// }
-	// PRINT("\n");
+	for(uint16_t i = 0; i < printLen; i++){ // 打印存储内容
+		if(i % 32 == 0) PRINT("\n"); // 每行32字节
+		PRINT("%02X ", *(uint8_t*)(printAddr + i)); // 直接指针访问
+	}
+	PRINT("\n");
 }
 
 void GlobalParaLoad(void){//全局参数读取

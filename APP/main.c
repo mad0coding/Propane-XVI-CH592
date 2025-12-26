@@ -152,34 +152,6 @@ int main(void)
 	R32_TMR0_CNT_END = TIMER_MAX; // 定时器计数上限
 	R8_TMR0_CTRL_MOD = RB_TMR_ALL_CLEAR; // 定时器各标志清零
 	R8_TMR0_CTRL_MOD = RB_TMR_COUNT_EN; // 使能计数
-
-	// 非对齐访问测试
-	volatile uint32_t word = 0, *pWord = 0;
-	PRINT("Test1 const aligned(4)\n");
-	word = *(uint32_t*)(1024*(448-16));
-	PRINT("word=%08X\n", word);
-	PRINT("Test2 const aligned(2)\n");
-	word = *(uint32_t*)(1024*(448-16)+2);
-	PRINT("word=%08X\n", word);
-	PRINT("Test3 const aligned(1)\n");
-	word = *(uint32_t*)(1024*(448-16)+1); // 写死的非对齐访问可被编译器处理为多次访问再拼接
-	PRINT("word=%08X\n", word);
-
-	word = 1024*(448-16);
-	pWord = (volatile uint32_t*)word;
-	PRINT("Test4 volatile aligned(4)\n");
-	word = *pWord;
-	PRINT("word=%08X\n", word);
-	word = 1024*(448-16)+2;
-	pWord = (volatile uint32_t*)word;
-	PRINT("Test5 volatile aligned(2)\n"); // 指针访问会直接编译成字操作 非对齐会导致HardFault
-	word = *pWord;
-	PRINT("word=%08X\n", word);
-	word = 1024*(448-16)+1;
-	pWord = (volatile uint32_t*)word;
-	PRINT("Test6 volatile aligned(1)\n");
-	word = *pWord;
-	PRINT("word=%08X\n", word);
 	
 	while(1){
 		// IoRead(0);
