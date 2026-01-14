@@ -102,7 +102,7 @@ int main(void)
 	GPIOA_ModeCfg(GPIO_Pin_10, GPIO_ModeIN_PU);			// KA
 
 	GPIOB_ModeCfg(GPIO_Pin_12, GPIO_ModeIN_Floating);	// GATEK
-	GPIOB_ModeCfg(GPIO_Pin_13, GPIO_ModeIN_Floating);	// GATER
+	GPIOB_ModeCfg(GPIO_Pin_13, GPIO_ModeIN_Floating);	// GATEJ
 	
 	R32_PIN_CONFIG2 = 0x3080E3E0; // 关闭部分数字输入
 	
